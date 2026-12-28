@@ -1,43 +1,63 @@
 # Release checklist
 
-Getting this build onto AMP. Roughly 30 minutes for this release.
+Getting this build onto AMP. Roughly 45 minutes for this release -- the world
+backups and the boot test in step 0 are the bulk of it.
 
 **Four things go up:** two jars and two asset packs. No AMP configuration --
 addresses are baked into the jars you build (step 4 explains how).
 
 ## 0. Before anything — this release only
 
-Both instances must be on **Hytale 0.7.6** (Update 7, Chapter I) before the
-plugins go anywhere near them. Every manifest declares `ServerVersion: ^0.7.6`
-and the code is compiled against the 0.7.6 API; on anything older the plugin
-either refuses to load or dies on a missing method.
+### Two gates that are not yet met
 
-**Update both instances together.** Update 7 changed the client/server protocol:
-a 0.7.x server will not accept Update 6 clients, and an Update 6 server will not
-accept updated ones. Players need the client update before they can connect to
-either instance, so a staggered rollout just means a window where nobody can
-play.
+> ⚠ **This build has never been booted.** The 0.8.3 port compiles, but no server
+> has run it. The scheduler was rewritten — every timed thing in the game
+> (power-up spawns, speed-boost expiry, vote countdown, HUD re-apply) now goes
+> through `TaskRegistry` instead of the executor Update 8 deleted. A compile
+> proves none of that actually fires. Run `StartServer.bat` and play a round
+> before any of this touches AMP.
 
-### Back up — one step here is irreversible
+> ⚠ **The world backups below have still never been taken.** They were open
+> through the Update 7 release too. Everything after this point assumes they
+> exist.
 
-> ⚠ **Update 7 migrates saved worlds to a new, smaller format the first time they
-> load, and it is one-way.** Once an instance boots on 0.7.x you cannot go back to
-> 0.6.0 with that world. Take the copies *before* the server update, not after.
+- [ ] `StartServer.bat` run, a full round played, no `Failed to validate asset!`
+- [ ] Power-ups spawn, speed boost expires, the vote countdown ticks
+- [ ] Reload still works on Ability 1
+
+### Server version
+
+Both instances must be on **Hytale 0.8.3** (Update 8) before the plugins go
+anywhere near them. Every manifest declares `ServerVersion: ^0.8.3` and the code
+is compiled against the 0.8.3 API; on anything older the plugin either refuses to
+load or dies on a missing method.
+
+**Update both instances together.** Update 8 changed the client/server protocol
+again: a 0.8.x server will not accept Update 7 clients, and the reverse. Players
+need the client update before they can connect to either instance, so a staggered
+rollout just means a window where nobody can play.
+
+### Back up — assume one step here is irreversible
+
+> ⚠ **Update 7 migrated saved worlds one-way, and it is not known whether Update 8
+> does the same.** Treat it as if it does: take the copies *before* the server
+> update, not after. Unverified either way — the Update 7 behaviour is the only
+> precedent.
 
 - [ ] `universe/` copied down from **both** instances
 - [ ] the moshpit instance's `spellshot/` directory copied down — every player's
       level, prestige and stats
-- [ ] Both instances updated to 0.7.6
-- [ ] Both booted once on 0.7.6 with no plugin changes yet, so a world-migration
+- [ ] Both instances updated to 0.8.3
+- [ ] Both booted once on 0.8.3 with no plugin changes yet, so a world-migration
       problem is not tangled up with a plugin problem
 
 Also worth knowing before you start:
 
-- **Java 25 is required.** Hytale 0.7.x is compiled for it and will not start on
+- **Java 25 is required.** Hytale 0.8.x is compiled for it and will not start on
   anything older, failing with `UnsupportedClassVersionError` and a class file
   version number rather than anything that names the real problem. AMP's Java
   selection needs to point at a 25.
-- A `MaxViewRadius` above 32 is clamped to 32 on Update 7.
+- A `MaxViewRadius` above 32 is clamped to 32 since Update 7.
 
 ---
 
@@ -69,10 +89,11 @@ Use AMP's **Stop**, not a kill — the world flushes on a clean shutdown.
 
 ## 3. Upload
 
-> ⚠ **This release is not like the last one.** Previous releases shipped the jars
-> alone. This one changes the asset packs *and renames them*, so both packs go up
-> and both old ones must be deleted. Skipping either half leaves the server
-> loading two copies of every asset.
+> ⚠ **Both asset packs go up again.** The rename to `Spellshot.*` already happened
+> last release, so there is nothing to delete this time — but the moshpit pack has
+> changed heavily: 54 new sound samples, 18 rewritten sound events, 9 new particle
+> files, a new Remington model, the laser knife and its icons. The jar references
+> the new sound events by name, so a jar-only upload leaves every gun silent.
 
 ### Moshpit instance
 
@@ -240,14 +261,33 @@ compiled value.
 
 ### New this release
 
-- [ ] Right-click aims on every gun, and firing does not drop the zoom
-- [ ] M40 appears in the loadout menu at level 26 and scopes to 10x
-- [ ] Hold a grenade past three seconds: it kills you, and it is gone from your
-      hotbar afterwards
-- [ ] Killing yourself with your own grenade awards **no** kill, no XP and no
-      Gun Game tier — but still costs a death
-- [ ] The One in the Chamber row in the loadout menu offers Revolver and M40, and
-      OitC issues whichever you picked
+Timed behaviour first — the scheduler was rewritten for Update 8, and a compile
+cannot prove any of it fires:
+
+- [ ] Power-ups spawn on their timer
+- [ ] A speed boost expires by itself
+- [ ] The map vote counts down and resolves
+- [ ] The HUD re-applies after a death
+
+Audio — every gun now has its own sound event, and a stereo file in a world slot
+is dropped **silently** along with its whole interaction:
+
+- [ ] No `Failed to validate asset!` for any `SFX_Hex_*` in the console
+- [ ] All nine guns audible **to another player** (world sound), not just to you:
+      M1911, Revolver, M40, AR14, Thompson, FAMP10, Famas, Remington, DoubleBarrel
+- [ ] The Famas and Remington specifically — these two are the ones whose world
+      event used to point at an event named `_Local`
+- [ ] The M40 sounds different from the Revolver — it has its own interaction now
+
+Art:
+
+- [ ] Fired bullets and surface impacts are blue, and vanilla guns elsewhere are
+      unaffected
+- [ ] The Remington uses the new model and its animations still play (pump, reload)
+- [ ] The knife blade renders **see-through**. Unverified in game: it relies on
+      alpha 204, which vanilla uses on `Water_Texture.png`. If it comes out solid,
+      the fix is that one alpha value — nothing else changes
+- [ ] The knife shows correctly in the hotbar and the loadout menu
 
 ---
 
@@ -272,11 +312,15 @@ no-op or a fix for something subtly wrong that nobody noticed.
 git push origin main
 ```
 
-**Not `--force`.** That was needed once, when history had been replaced, and the
-instruction outlived the situation. The remote is now a plain ancestor of your
-branch, so this fast-forwards. Force-pushing over a remote you have not checked
-is how commits get lost; if a push is ever rejected, find out why before reaching
-for it.
+**Already done for this release, and the force is behind you.** The previous
+release's commit had been authored under the wrong GitHub account; re-authoring
+it changed its hash, so that one push needed `--force-with-lease` (which aborts
+if GitHub holds anything your clone has not seen — plain `--force` would destroy
+it). That push has happened. The remote is an ancestor of your branch again, so
+this fast-forwards and no force is needed.
+
+Force-pushing over a remote you have not checked is how commits get lost; if a
+push is ever rejected for any other reason, find out why before reaching for it.
 
 Your host and Discord invite are not in the published source; `skip-worktree`
 keeps them local (step 4). Worth confirming before a push that changes them:
