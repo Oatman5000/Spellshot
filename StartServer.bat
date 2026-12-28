@@ -242,7 +242,7 @@ goto :end
 
 :oldjava
 echo.
-echo   ERROR: Java %JAVA_VER% is too old. Hytale 0.7.5 needs Java 25.
+echo   ERROR: Java %JAVA_VER% is too old. Hytale 0.8.3 needs Java 25 or newer.
 echo     %JAVA_EXE%
 echo.
 echo   Run this to see every JDK Gradle can find, then point JAVA_HOME at a 25:

@@ -53,10 +53,42 @@ rollout just means a window where nobody can play.
 
 Also worth knowing before you start:
 
-- **Java 25 is required.** Hytale 0.8.x is compiled for it and will not start on
+- **Java 25 or newer is required.** Hytale 0.8.x is compiled for Java 25 — every
+  class in the server jar is class file version 69 — and will not start on
   anything older, failing with `UnsupportedClassVersionError` and a class file
   version number rather than anything that names the real problem. AMP's Java
-  selection needs to point at a 25.
+  selection needs to point at 25 or above.
+
+  A newer JVM is fine to *run* on: a JDK 27 runs Java 25 bytecode, and the
+  version gate in `StartServer.bat` is a minimum, not an equality. Do not raise
+  `jvmToolchain(25)` to match, though — that would emit class files newer than
+  the server targets, and any instance still on 25 would refuse to load the
+  plugin. Build for 25, run on whatever is installed.
+
+  **Stay on Temurin 25 LTS.** Both instances run it, and AMP's Java dropdown
+  offers nothing newer: that list comes from what the container image or host
+  actually ships, and AMP's integration lags each release — it was still
+  offering only 8/11/17/21 well after 25 was out. Java 27 published on
+  15 September 2026, so image coverage is thin.
+
+  There is also nothing to gain. 25 is the LTS; 27 is a six-month release
+  superseded in March. Hytale targets 25, and this build compiles for 25, so a
+  27 runtime would run the same bytecode with the same behaviour.
+
+  If a future Hytale release *requires* something newer, the move is a per-
+  instance AMP configuration change and no rebuild — the lobby and moshpit can
+  be done separately, since the Java version has nothing to do with the client
+  protocol. Users report that when a version is missing from the dropdown,
+  typing the string (`temurin-27-jdk`) into the field and restarting the
+  instance can make it selectable, but that is forum folklore rather than
+  CubeCoders documentation, and it still needs the JDK present in the image.
+
+  Keep the build on 25 regardless. Gradle 9.2.1 cannot run on JDK 27 (support
+  arrived in Gradle 9.8.0) and the Kotlin 2.3.0 Gradle plugin does not support
+  it either — a build on 27 silently falls back to a JVM 26 target. Kotlin
+  2.5.0-Beta1 is the first with Java 27 support. None of that matters while the
+  toolchain stays at 25, which the foojay resolver in settings.gradle.kts will
+  fetch on its own.
 - A `MaxViewRadius` above 32 is clamped to 32 since Update 7.
 
 ---
