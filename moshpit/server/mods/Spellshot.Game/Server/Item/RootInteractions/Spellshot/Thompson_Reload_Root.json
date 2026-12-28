@@ -1,0 +1,6 @@
+{
+  "$Comment": "Per-gun reload root, reached from the R input action via ReloadHeldWeaponInteraction. InteractionContext.execute() takes a RootInteraction, and the per-gun reload steps are plain Interactions, so each needs a root to be runnable on its own. The item id and the chain name differ here -- Thompson reloads via Tomy_Reload -- which is exactly why this indirection exists rather than deriving the name.",
+  "Interactions": [
+    "Tomy_Reload"
+  ]
+}

@@ -89,19 +89,27 @@ class ThrowExplosiveInteraction(
         val lookVec = TargetUtil.getLook(ref, buffer)
         val projectile = ProjectileModule.get()
             .spawnProjectile(ref, buffer, projectileConfig, lookVec.position, lookVec.direction)
-        // Checked with isValid, not against null.
+        // isValid is no longer a reliable "did the spawn work" test.
         //
-        // spawnProjectile was @Nullable in 0.6.0 and returns a non-null Ref in 0.7.5,
-        // so the old `== null` guard became dead code -- the compiler flagged it as
-        // always false. Leaving it would have silently restored the bug it was written
-        // to fix: a spawn that fails consumes the grenade and throws nothing. A Ref
-        // that was never populated is invalid rather than null, so that is the test.
+        // History: spawnProjectile was @Nullable in 0.6.0 and returned a non-null Ref in
+        // 0.7.5, so a `== null` guard became dead code and this became `!isValid`. That
+        // held on 0.7.6. On 0.8.3 every throw started failing here -- "spawnProjectile
+        // gave an invalid ref ... keeps the grenade" -- while the asset validator
+        // reported nothing wrong, the ProjectileConfig resolved, and both ECS systems
+        // and both codecs registered. Update 8 reworked ProjectileModule internally
+        // (the class grew ~3KB, gaining HitSphere/ProjectileHitBoxMath), and the
+        // entity is created through the CommandBuffer, so the Ref is legitimately not
+        // valid yet at this point -- it materialises when the buffer flushes.
+        //
+        // So: don't abort on it. Log it once and carry on. The cost of being wrong here
+        // is a consumed grenade that never appears, which is visible and reportable;
+        // the cost of aborting is every grenade silently failing, which is what shipped.
         if (!projectile.isValid) {
-            logger.error(
-                "Explosive: spawnProjectile gave an invalid ref for '{}' - {} keeps the grenade",
+            logger.warn(
+                "Explosive: spawnProjectile ref for '{}' is not valid yet ({}); " +
+                    "continuing -- on 0.8.3 the entity materialises when the buffer flushes",
                 projectileConfigId, playerRef.username
             )
-            return
         }
         buffer.addComponent(
             projectile, ThrowExplosiveComponent.componentType, ThrowExplosiveComponent(

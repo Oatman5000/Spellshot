@@ -1,0 +1,4 @@
+{
+  "$Comment": "The step that does the work: resolves <heldItemId>_Reload and runs it, so the gun's own animation, camera track and sounds all play. Reached from the RootInteraction of the same family, never directly.",
+  "Type": "ReloadHeldWeapon"
+}

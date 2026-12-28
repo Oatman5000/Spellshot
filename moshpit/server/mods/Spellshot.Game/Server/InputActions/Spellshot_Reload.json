@@ -1,0 +1,9 @@
+{
+  "$Comment": "Reload bound to R by default. Update 8 added the InputActionDefinition asset type (AssetRegistryLoader reads the 'InputActions' folder) together with PluginBase#registerInputAction and PlayerInputActionEvent. Before this there was no server-side way to claim a key: reload had to live on Ability1, which vanilla drives on 17 items while driving Ability2/Ability3 on none, and every player had to bind 'Use Ability 1' to R by hand. Keycode takes an InputKey enum NAME, not a number -- 'R' is a constant in com.hypixel.hytale.protocol.InputKey. No vanilla asset of this type exists to copy, so if this one fails to load the boot log's asset tally will show InputActionDefinition: 0.",
+  "Name": "Reload",
+  "Description": "Reload the weapon you are holding",
+  "Keycode": "R",
+  "Interactions": {
+    "Started": "Spellshot_Reload_Router"
+  }
+}

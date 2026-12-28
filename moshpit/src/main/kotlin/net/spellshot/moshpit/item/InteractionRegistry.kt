@@ -12,6 +12,7 @@ import net.spellshot.moshpit.item.airstrike.RequestAirstrikeInteraction
 import net.spellshot.moshpit.item.ammo.AmmoProvider
 import net.spellshot.moshpit.item.interaction.CheckAmmoInContainerInteraction
 import net.spellshot.moshpit.item.interaction.CheckAmmoInteraction
+import net.spellshot.moshpit.item.interaction.ReloadHeldWeaponInteraction
 import net.spellshot.moshpit.item.interaction.ReloadInteraction
 import net.spellshot.moshpit.item.interaction.ShootInteraction
 import net.spellshot.moshpit.minigame.engine.MiniGameEngine
@@ -42,6 +43,13 @@ class InteractionRegistry(
                     "RequestAirstrike",
                     RequestAirstrikeInteraction::class.java,
                     RequestAirstrikeInteraction.CODEC
+                )
+            // Target of the R input action; routes to the held gun's own reload chain.
+            plugin.getCodecRegistry(Interaction.CODEC)
+                .register(
+                    "ReloadHeldWeapon",
+                    ReloadHeldWeaponInteraction::class.java,
+                    ReloadHeldWeaponInteraction.CODEC
                 )
             registerInteractionBinders()
         }

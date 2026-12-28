@@ -45,8 +45,17 @@ class ThrowExplosiveSystem : DelayedEntitySystem<EntityStore>(0.1f) {
         // damage goes unattributed. A live grenade is a live grenade whether or not
         // the person who threw it is still standing there.
         val playerRef = Universe.get().getPlayer(damagerUuid)
-        if (playerRef != null && playerRef.world != buffer.store.externalData.world) {
-            // Genuinely a different world, so this grenade is orphaned scenery.
+        // Only a world we can actually see, and that differs, orphans the grenade.
+        //
+        // This used to be `playerRef.world != <this world>`, where PlayerRef.world is
+        // `reference?.store?.externalData?.world` -- nullable. A null there is not a
+        // different world, it is an unknown one, but `null != world` is true, so every
+        // grenade thrown by a player whose entity reference could not be resolved was
+        // silently deleted a tick after it landed. That reads in game as "throws but
+        // never explodes", with nothing in the log.
+        val throwerWorld = playerRef?.world
+        if (throwerWorld != null && throwerWorld != buffer.store.externalData.world) {
+            logger.debug("Explosive: thrower is in another world, dropping the grenade")
             buffer.removeEntity(ref, RemoveReason.REMOVE)
             return
         }
@@ -112,6 +121,11 @@ class ThrowExplosiveSystem : DelayedEntitySystem<EntityStore>(0.1f) {
         ref: Ref<EntityStore>, source: Ref<EntityStore>?, transform: Transform, comp: ThrowExplosiveComponent,
         buffer: CommandBuffer<EntityStore>
     ) {
+        // One line per grenade, not per tick. Its absence is diagnostic: if a grenade
+        // lands and nothing appears here, this system never reached explode() -- so the
+        // fault is upstream (the system not ticking, or a guard above returning early),
+        // not in Explosions.detonate.
+        logger.info("Explosive: detonating {} at {}", comp.type, transform.position)
         buffer.removeEntity(ref, RemoveReason.REMOVE)
         Explosions.detonate(
             buffer = buffer,

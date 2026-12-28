@@ -149,6 +149,36 @@ mklink /H "%TEST%\HytaleServer.jar" "%SRVJAR%" >nul 2>&1
 if not exist "%TEST%\HytaleServer.jar" copy "%SRVJAR%" "%TEST%\HytaleServer.jar" >nul
 echo   Linked the current server jar.
 
+REM  PERSIST THE LOGIN, so you authenticate once instead of every single run.
+REM
+REM  The default AuthCredentialStore is "Memory": tokens live only as long as the
+REM  process, so every boot needed `/auth login browser`, a trip through the browser,
+REM  and `/auth select 1` before anyone could join. "Encrypted" writes them to
+REM  auth.enc beside the server and reuses them on the next run, refreshing the token
+REM  on its own (the log says "Token refresh scheduled in 3300 seconds").
+REM
+REM  The key is generated automatically on first use -- HYTALE_AUTH_KEY and
+REM  HYTALE_AUTH_KEY_FILE exist to override it and are not needed here. auth.enc and
+REM  auth.key are both in .gitignore, and .local-test is ignored wholesale, so none
+REM  of it can reach the repo.
+REM
+REM  Enforced every run, not just at creation: config.json is only copied when
+REM  .local-test is first made, so an existing scratch server would otherwise keep
+REM  "Memory" forever and the one-time login would never stick.
+powershell -NoProfile -Command ^
+  "$p = Join-Path '%TEST%' 'config.json';" ^
+  "if (Test-Path $p) {" ^
+  "  $c = Get-Content $p -Raw | ConvertFrom-Json;" ^
+  "  if ($c.AuthCredentialStore.Type -ne 'Encrypted') {" ^
+  "    $c.AuthCredentialStore = [pscustomobject]@{ Type = 'Encrypted'; Path = 'auth.enc' };" ^
+  "    ($c | ConvertTo-Json -Depth 32) | Set-Content $p -Encoding UTF8;" ^
+  "    Write-Host '  Switched the credential store to Encrypted - log in once, it sticks.';" ^
+  "  } else { Write-Host '  Credential store is Encrypted; a saved login will be reused.' }" ^
+  "}"
+
+if exist "%TEST%\auth.enc" echo   Saved credentials found - no /auth login needed.
+if not exist "%TEST%\auth.enc" echo   No saved credentials yet - see the note below on first run.
+
 REM  RESYNC THE ASSET PACKS, removing any that no longer exist in source.
 REM
 REM  mods\ used to be copied only when .local-test was created. A pack that was
@@ -167,7 +197,15 @@ echo ============================================================
 echo  4/4  Starting the server
 echo ============================================================
 echo.
+echo   FIRST RUN ONLY - authenticating:
+echo     If you see "No server tokens configured", type these two in the console:
+echo       auth login browser      then finish the login in your browser
+echo       auth select 1           pick the profile you want the server to run as
+echo     That writes .local-test\auth.enc, and every later run reuses it. You only
+echo     repeat this if you delete .local-test or the token is revoked.
+echo.
 echo   Watch for:
+echo     "Authentication mode: AUTHENTICATED"           auth is on
 echo     "Booting up HytaleServer - Version: 0.8.3"     jar matches the build
 echo     "Loaded pack: Hytale:Hytale from Assets.zip"   vanilla assets OK
 echo     "Spellshot: registered NN component classes"   plugin loaded

@@ -1,0 +1,10 @@
+{
+  "$Comment": "Target of the R input action. InputActionDefinition.Interactions must name a ROOT interaction -- naming a plain Interaction fails validation with \"Asset '...' of type ...RootInteraction doesn't exist!\" and silently drops the whole input action, which is how InputActionDefinition went from 1 to 0. RequireNewClick stops a held R from reloading on repeat.",
+  "RequireNewClick": true,
+  "Cooldown": {
+    "Cooldown": 0.25
+  },
+  "Interactions": [
+    "Spellshot_Reload_Run"
+  ]
+}

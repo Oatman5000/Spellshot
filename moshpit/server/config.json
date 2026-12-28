@@ -31,7 +31,8 @@
     "Type": "Hytale"
   },
   "AuthCredentialStore": {
-    "Type": "Memory"
+    "Type": "Encrypted",
+    "Path": "auth.enc"
   },
   "Update": {
     "Enabled": false

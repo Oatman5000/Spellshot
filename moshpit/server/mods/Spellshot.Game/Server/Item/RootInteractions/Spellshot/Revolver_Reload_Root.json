@@ -1,0 +1,6 @@
+{
+  "$Comment": "Per-gun reload root, reached from the R input action via ReloadHeldWeaponInteraction. InteractionContext.execute() takes a RootInteraction, and the per-gun reload steps are plain Interactions, so each needs a root to be runnable on its own.",
+  "Interactions": [
+    "Revolver_Reload"
+  ]
+}
