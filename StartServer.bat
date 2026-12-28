@@ -2,7 +2,7 @@
 REM ---------------------------------------------------------------------------
 REM  Local test server for the moshpit plugin.
 REM
-REM  Runs the installed Hytale server -- 0.7.5, Update 7 -- against a COPY of the
+REM  Runs the installed Hytale server -- 0.8.3, Update 8 -- against a COPY of the
 REM  world in .local-test\. Nothing here touches the real world or the AMP
 REM  instance. Delete .local-test to reset.
 REM
@@ -168,7 +168,7 @@ echo  4/4  Starting the server
 echo ============================================================
 echo.
 echo   Watch for:
-echo     "Booting up HytaleServer - Version: 0.7.5"     jar matches the build
+echo     "Booting up HytaleServer - Version: 0.8.3"     jar matches the build
 echo     "Loaded pack: Hytale:Hytale from Assets.zip"   vanilla assets OK
 echo     "Spellshot: registered NN component classes"   plugin loaded
 echo     "Setup phase completed"                        it booted

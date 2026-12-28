@@ -1,7 +1,7 @@
 package net.spellshot.moshpit.minigame.engine.powerup
 
 import com.hypixel.hytale.component.Holder
-import com.hypixel.hytale.server.core.HytaleServer
+import net.spellshot.core.framework.SpellshotPlugin
 import com.hypixel.hytale.server.core.entity.entities.BlockEntity
 import com.hypixel.hytale.server.core.entity.entities.Player
 import com.hypixel.hytale.server.core.universe.PlayerRef
@@ -78,7 +78,7 @@ private object SpeedBoost {
         }
         logger.debug("Speed boost applied to {} (generation {})", playerRef.username, mine)
 
-        HytaleServer.SCHEDULED_EXECUTOR.schedule({
+        SpellshotPlugin.plugin.taskRegistry.schedule({
             // A later pickup has taken ownership; that one's timer will clear it.
             if (generation[uuid] != mine) return@schedule
             generation.remove(uuid)

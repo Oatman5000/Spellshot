@@ -14,12 +14,27 @@
 # Was 0.5.7 (Update 5) while the local install ran 0.5.9, which is why
 # StartServer.bat had to launch the install's own jar rather than this one.
 #
-# 0.7.6 is Update 7 (Chapter I), patch 6. That jump removed API this mod used:
+# 0.7.6 was Update 7 (Chapter I), patch 6. That jump removed API this mod used:
 # World.getChunkIfLoaded and WorldChunk's getRotationIndex / getFluidId / getWorld
 # are all gone, replaced by a new world.accessor package (BlockReader,
 # SectionReader). Update 7 also changed the client/server protocol, so a 0.7.x
 # server will not accept Update 6 clients and vice versa.
-hytaleServer = "0.7.6"
+#
+# 0.8.3 is Update 8, hotfix 3 (17 Dec 2026). What it breaks for us:
+#   - HytaleServer.SCHEDULED_EXECUTOR, World.scheduleAfter and AssetMonitor.runTask
+#     are gone. The single-threaded scheduler became a per-plugin TaskRegistry
+#     (schedule / scheduleAtFixedRate / scheduleWithFixedDelay), reached through
+#     getTaskRegistry(). Method names and returned futures are unchanged, and
+#     scheduled tasks now stop by themselves when the plugin unloads.
+#   - InteractionContext, SimpleBlockInteraction, BlockWindow and
+#     ConnectedBlockRuleSet take a target chunk grid in their signatures. We only
+#     receive InteractionContext, never construct one, so this may not touch us.
+#   - Another protocol change, so again both instances and every client must be
+#     on 0.8.x together.
+# What it does NOT break for us, despite being listed as breaking: server-side UI
+# registration moved off UIModule (we register none), EntityStatUpdate went
+# polymorphic (we build none), and worldgen v1 assets were rebuilt (we have none).
+hytaleServer = "0.8.3"
 
 kotlin = "2.3.0"
 kotlinSpring = "2.3.0-RC3"

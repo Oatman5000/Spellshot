@@ -1,18 +1,31 @@
 package net.spellshot.core.framework
 
-import com.hypixel.hytale.server.core.HytaleServer
 import com.hypixel.hytale.server.core.universe.world.World
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.launch as coLaunch
 
-private val dispatcher = HytaleServer.SCHEDULED_EXECUTOR.asCoroutineDispatcher()
+/**
+ * Update 8 removed HytaleServer.SCHEDULED_EXECUTOR, which this used to wrap with
+ * asCoroutineDispatcher(). Its replacement, the per-plugin TaskRegistry, is not an
+ * ExecutorService, so there is nothing to wrap -- the dispatcher hands each block
+ * to the registry as a zero-delay task instead.
+ *
+ * The plugin is resolved inside dispatch() rather than captured here: this is a
+ * top-level val initialised on class load, which happens before the plugin
+ * finishes setting up.
+ */
+private val dispatcher = object : CoroutineDispatcher() {
+    override fun dispatch(context: CoroutineContext, block: Runnable) {
+        SpellshotPlugin.plugin.taskRegistry.schedule(block, 0L, TimeUnit.MILLISECONDS)
+    }
+}
 
 object SpellshotScope {
     val scope = CoroutineScope(SupervisorJob() + dispatcher)

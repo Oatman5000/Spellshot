@@ -1,7 +1,7 @@
 {
   "Spawners": [
     {
-      "SpawnerId": "Rifle_Fire_Splash2",
+      "SpawnerId": "Hex_Muzzle_Splash",
       "PositionOffset": {
         "X": 0.05,
         "Y": 0.55,
@@ -14,7 +14,7 @@
       }
     },
     {
-      "SpawnerId": "Rifle_Smoke",
+      "SpawnerId": "Hex_Muzzle_Smoke",
       "PositionOffset": {
         "X": 0.0,
         "Y": 0.3,
@@ -27,14 +27,14 @@
       }
     },
     {
-      "SpawnerId": "Explosion_Fail_Flash_Glow",
+      "SpawnerId": "Hex_Flash_Glow",
       "PositionOffset": {
         "Y": 0.2,
         "Z": -0.08
       }
     },
     {
-      "SpawnerId": "Gun_Glow",
+      "SpawnerId": "Hex_Muzzle_Glow",
       "PositionOffset": {
         "Y": 0.0,
         "Z": -0.08

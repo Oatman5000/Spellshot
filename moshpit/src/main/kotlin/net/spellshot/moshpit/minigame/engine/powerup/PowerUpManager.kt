@@ -3,7 +3,7 @@ package net.spellshot.moshpit.minigame.engine.powerup
 import com.hypixel.hytale.component.AddReason
 import com.hypixel.hytale.logger.HytaleLogger
 import org.joml.Vector3d
-import com.hypixel.hytale.server.core.HytaleServer
+import net.spellshot.core.framework.SpellshotPlugin
 import com.hypixel.hytale.server.core.entity.UUIDComponent
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent
@@ -28,7 +28,7 @@ class PowerUpManager(val engine: MiniGameEngine) {
 
     @OnSetup
     fun setup() {
-        HytaleServer.SCHEDULED_EXECUTOR.scheduleAtFixedRate({
+        SpellshotPlugin.plugin.taskRegistry.scheduleAtFixedRate({
             for (game in engine.games) {
                 if (!game.powerUps) continue
                 for (session in game.sessions) {

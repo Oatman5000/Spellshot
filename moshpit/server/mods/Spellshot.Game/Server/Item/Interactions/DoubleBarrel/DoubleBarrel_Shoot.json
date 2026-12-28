@@ -16,17 +16,17 @@
           "Y": 0.15
         },
         "DetachedFromModel": false,
-        "Color": "#ffffff",
+        "Color": "#2541db",
         "Scale": 0.5
       }
     ],
-    "WorldSoundEventId": "SFX_Blunderbuss_Fire",
+    "WorldSoundEventId": "SFX_Hex_DoubleBarrel_Fire",
     "WaitForAnimationToFinish": false,
     "ItemPlayerAnimationsId": "DoubleBarrel",
     "ItemAnimationId": "Shoot",
     "ClearAnimationOnFinish": false,
     "ClearSoundEventOnFinish": true,
-    "LocalSoundEventId": "SFX_Blunderbuss_Fire_Local"
+    "LocalSoundEventId": "SFX_Hex_DoubleBarrel_Fire_Local"
   },
   "RunTime": 0.5,
   "HeadDamage": 28,

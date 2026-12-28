@@ -19,7 +19,7 @@
           "Y": 0.2
         },
         "DetachedFromModel": false,
-        "Color": "#ffffff",
+        "Color": "#2541db",
         "Scale": 0.5
       }
     ],
@@ -32,8 +32,8 @@
       "DisableForward": false,
       "DisableAll": false
     },
-    "WorldSoundEventId": "SFX_Remington870_Shoot_Local",
-    "LocalSoundEventId": "SFX_Remington870_Shoot_Local"
+    "WorldSoundEventId": "SFX_Hex_Remington870_Fire",
+    "LocalSoundEventId": "SFX_Hex_Remington870_Fire_Local"
   },
   "Next": {
     "Type": "ChangeStat",

@@ -16,11 +16,11 @@
           "Y": 0.05
         },
         "DetachedFromModel": false,
-        "Color": "#ffffff",
+        "Color": "#2541db",
         "Scale": 0.5
       }
     ],
-    "WorldSoundEventId": "SFX_Blunderbuss_Fire",
+    "WorldSoundEventId": "SFX_Hex_Revolver_Fire",
     "WaitForAnimationToFinish": false,
     "ItemPlayerAnimationsId": "Revolver",
     "ItemAnimationId": "Shoot",
@@ -30,7 +30,7 @@
       "DisableForward": false,
       "DisableAll": false
     },
-    "LocalSoundEventId": "SFX_Blunderbuss_Fire_Local"
+    "LocalSoundEventId": "SFX_Hex_Revolver_Fire_Local"
   },
   "RunTime": 0.8,
   "HeadDamage": 150,

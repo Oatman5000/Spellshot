@@ -87,12 +87,12 @@
         "Scale": 0.5
       }
     ],
-    "WorldSoundEventId": "SFX_Famas_Shoot_Local",
+    "WorldSoundEventId": "SFX_Hex_Famas_Fire",
     "WaitForAnimationToFinish": false,
     "ItemPlayerAnimationsId": "Famas",
     "ItemAnimationId": "Shoot",
     "ClearAnimationOnFinish": false,
     "ClearSoundEventOnFinish": true,
-    "LocalSoundEventId": "SFX_Famas_Shoot_Local"
+    "LocalSoundEventId": "SFX_Hex_Famas_Fire_Local"
   }
 }

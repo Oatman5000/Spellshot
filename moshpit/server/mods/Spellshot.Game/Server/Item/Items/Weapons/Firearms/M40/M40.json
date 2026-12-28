@@ -39,7 +39,7 @@
       "Interactions": [
         {
           "Type": "CheckAmmo",
-          "Next": "Revolver_Shoot",
+          "Next": "M40_Shoot",
           "Failed": "DoubleBarrel_Reload"
         }
       ],

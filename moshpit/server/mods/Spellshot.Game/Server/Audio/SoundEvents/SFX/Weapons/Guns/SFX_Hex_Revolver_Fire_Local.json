@@ -1,0 +1,39 @@
+{
+  "$Comment": "Hextech pack-a-punch, per gun. Layer 1 is the synthesised bed (sub whomp with AM growl, ring-modulated descending sweep, electric crackle, inharmonic metallic ring) and carries the sound; layer 2 is the real firearm transient underneath at low level for attack definition. Vanilla transients are referenced by path, never copied into this pack. WORLD events must be mono -- the engine refuses to spatialise stereo and silently drops the whole interaction (that is what muted the Famas and Remington).",
+  "AudioCategory": "AudioCat_Weapons",
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/Guns/Hex/Hex_Revolver_Stereo_01.ogg",
+        "Sounds/Guns/Hex/Hex_Revolver_Stereo_02.ogg",
+        "Sounds/Guns/Hex/Hex_Revolver_Stereo_03.ogg"
+      ],
+      "RandomSettings": {
+        "MinPitch": -1.5,
+        "MaxPitch": 1.5,
+        "MinVolume": -1.0,
+        "MaxVolume": 0.0
+      }
+    },
+    {
+      "Files": [
+        "Sounds/Weapons/Blunderbuss/Blunderbuss_Fire_NPC_01.ogg",
+        "Sounds/Weapons/Blunderbuss/Blunderbuss_Fire_NPC_02.ogg",
+        "Sounds/Weapons/Blunderbuss/Blunderbuss_Fire_NPC_03.ogg",
+        "Sounds/Weapons/Blunderbuss/Blunderbuss_Fire_NPC_04.ogg"
+      ],
+      "RandomSettings": {
+        "MinPitch": -2.0,
+        "MaxPitch": 2.0,
+        "MinVolume": -2.0,
+        "MaxVolume": 0.0
+      },
+      "Volume": -7
+    }
+  ],
+  "MaxInstance": 30,
+  "Volume": 0.0,
+  "PreventSoundInterruption": true,
+  "Parent": "SFX_Attn_Loud",
+  "Pitch": 0
+}

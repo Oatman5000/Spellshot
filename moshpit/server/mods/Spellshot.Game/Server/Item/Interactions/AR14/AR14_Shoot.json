@@ -16,17 +16,17 @@
           "Y": 0.12
         },
         "DetachedFromModel": false,
-        "Color": "#ffffff",
+        "Color": "#2541db",
         "Scale": 0.5
       }
     ],
-    "WorldSoundEventId": "SFX_AR_Fire",
+    "WorldSoundEventId": "SFX_Hex_AR14_Fire",
     "WaitForAnimationToFinish": false,
     "ItemPlayerAnimationsId": "AR14",
     "ItemAnimationId": "Shoot",
     "ClearAnimationOnFinish": false,
     "ClearSoundEventOnFinish": true,
-    "LocalSoundEventId": "SFX_AR_Fire_Local"
+    "LocalSoundEventId": "SFX_Hex_AR14_Fire_Local"
   },
   "RunTime": 0.11,
   "HeadDamage": 31,

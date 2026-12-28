@@ -4,7 +4,7 @@
   "Version": "0.3.0",
   "Description": "Spellshot lobby",
   "Main": "net.spellshot.lobby.LobbyPlugin",
-  "ServerVersion": "^0.7.6",
+  "ServerVersion": "^0.8.3",
   "Authors": [
     {
       "Name": "XiaBit"

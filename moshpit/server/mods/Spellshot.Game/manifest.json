@@ -3,7 +3,7 @@
   "Name": "Game",
   "Version": "0.3.0",
   "Description": "",
-  "ServerVersion": "^0.7.6",
+  "ServerVersion": "^0.8.3",
   "Authors": [
     {
       "Name": "XiaBit"

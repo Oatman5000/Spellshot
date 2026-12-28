@@ -136,10 +136,15 @@ class ShootInteraction(
                     logger.warn("Damage application failed: {}", ex.message)
                 }
             }
+            // Hex_Gun_Impact rather than vanilla Gun_Impact: ours points at blue
+            // spawners instead of the orange Explosion_Fail set. It is a separate
+            // asset key on purpose -- vanilla's own GunPvP_Handgun_Bullet and
+            // GunPvP_Assault_Rifle_Bullet reference Gun_Impact, so overriding that
+            // key in our pack would recolour those too.
             if (entity != null && hitPos != null) {
-                ParticleUtil.spawnParticleEffect("Gun_Impact", hitPos, context.entity.store)
+                ParticleUtil.spawnParticleEffect(IMPACT_EFFECT, hitPos, context.entity.store)
             } else if (initialHitPos != null) {
-                ParticleUtil.spawnParticleEffect("Gun_Impact", initialHitPos, context.entity.store)
+                ParticleUtil.spawnParticleEffect(IMPACT_EFFECT, initialHitPos, context.entity.store)
             }
         }
         if (headshotHit) {
@@ -150,6 +155,9 @@ class ShootInteraction(
 
 
     companion object {
+        /** Defined in Server/Particles/Spellshot/Hex_Gun_Impact.particlesystem. */
+        private const val IMPACT_EFFECT = "Hex_Gun_Impact"
+
         private val logger = org.slf4j.LoggerFactory.getLogger(ShootInteraction::class.java)
 
         val headshotSoundIndex by lazy(LazyThreadSafetyMode.NONE) {

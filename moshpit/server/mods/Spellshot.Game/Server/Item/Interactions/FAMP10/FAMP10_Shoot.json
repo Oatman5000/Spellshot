@@ -16,17 +16,17 @@
           "Y": 0.15
         },
         "DetachedFromModel": false,
-        "Color": "#ffffff",
+        "Color": "#2541db",
         "Scale": 0.5
       }
     ],
-    "WorldSoundEventId": "SFX_FAMP10_Shoot",
+    "WorldSoundEventId": "SFX_Hex_FAMP10_Fire",
     "WaitForAnimationToFinish": false,
     "ItemPlayerAnimationsId": "FAMP10",
     "ItemAnimationId": "Shoot",
     "ClearAnimationOnFinish": true,
     "ClearSoundEventOnFinish": true,
-    "LocalSoundEventId": "SFX_FAMP10_Shoot"
+    "LocalSoundEventId": "SFX_Hex_FAMP10_Fire_Local"
   },
   "RunTime": 0.1,
   "HeadDamage": 23,

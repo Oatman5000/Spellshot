@@ -16,16 +16,17 @@
           "Y": 0.16
         },
         "DetachedFromModel": false,
-        "Color": "#ffffff",
+        "Color": "#2541db",
         "Scale": 0.5
       }
     ],
-    "WorldSoundEventId": "SFX_Pistol_Fire",
+    "WorldSoundEventId": "SFX_Hex_M1911_Fire",
     "WaitForAnimationToFinish": false,
     "ItemPlayerAnimationsId": "M1911",
     "ItemAnimationId": "Shoot",
     "ClearAnimationOnFinish": true,
-    "ClearSoundEventOnFinish": true
+    "ClearSoundEventOnFinish": true,
+    "LocalSoundEventId": "SFX_Hex_M1911_Fire_Local"
   },
   "RunTime": 0.1,
   "HeadDamage": 30,
