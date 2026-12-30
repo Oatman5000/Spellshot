@@ -53,9 +53,12 @@ tasks.register<Copy>("fetchServerSources") {
     description = "Download the Hytale server sources jar for API reference"
     from(serverSources)
     into(layout.buildDirectory.dir("server-sources"))
-    doLast {
-        logger.lifecycle("Sources in: ${layout.buildDirectory.dir("server-sources").get()}")
-    }
+    // No doLast reporting the output path. A closure like
+    //   doLast { logger.lifecycle("...${layout.buildDirectory...}") }
+    // captures the Project, which the configuration cache cannot serialize:
+    // the copy succeeds and the BUILD still FAILS afterwards with
+    // "cannot serialize object of type DefaultProject". Gradle already prints
+    // the destination with --info, and the path is fixed anyway.
 }
 
 tasks.shadowJar {
