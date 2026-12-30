@@ -23,6 +23,41 @@ dependencies {
     implementation("it.unimi.dsi:fastutil:8.5.15")
     implementation("org.mongodb:bson:5.2.1")
 }
+/*
+ * Fetches the Hytale server SOURCES jar into moshpit/build/server-sources/.
+ *
+ *   .\gradlew :moshpit:fetchServerSources
+ *
+ * Update 8 publishes a -sources artifact alongside the server jar for the first
+ * time. It is not needed to build, which is why it is a separate configuration
+ * rather than a dependency -- nothing here compiles against it.
+ *
+ * It is worth having. Working out an API from the binary means reading the
+ * constant pool, and javap cannot help because the server targets class file
+ * version 69 while the JDK on PATH for tooling is older. That is how the
+ * HitSphere additions, the InputActionDefinition field names and the SpawnNPC
+ * schema were each found -- and it is why the NPC spawn entry point behind
+ * `/npc spawn` is still unresolved: its descriptor appears in the command's
+ * constant pool but the method is not declared in any package searched.
+ */
+val serverSources: Configuration by configurations.creating {
+    isTransitive = false
+}
+
+dependencies {
+    serverSources("${libs.hytaleServer.get().module}:${libs.hytaleServer.get().versionConstraint}:sources")
+}
+
+tasks.register<Copy>("fetchServerSources") {
+    group = "help"
+    description = "Download the Hytale server sources jar for API reference"
+    from(serverSources)
+    into(layout.buildDirectory.dir("server-sources"))
+    doLast {
+        logger.lifecycle("Sources in: ${layout.buildDirectory.dir("server-sources").get()}")
+    }
+}
+
 tasks.shadowJar {
     relocate("com.google.common", "net.spellshot.shaded.guava")
     archiveFileName.set("moshpit-plugin.jar")
