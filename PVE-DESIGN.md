@@ -72,21 +72,59 @@ instances, not two.
 gates weapons through `LoadoutService`. In PVE, zones grant weapons, so level
 gates nothing — PVE XP would be a number that climbs and does nothing.
 
-Options, none settled:
+**Long term: PVE level unlocks starting sets.** Rank up and you begin a run
+with a different kit than the M1911. Records and levels are not alternatives —
+records are what players *see* (furthest zone, best wave, fastest clear, served
+through the existing `LeaderboardSnapshot` / Redis / lobby path), level is what
+*spends*.
 
-- **Records instead of levels.** Track furthest zone, best wave, boss kills,
-  fastest clear. Fits a run-based mode better than a level bar, and the
-  leaderboard machinery already exists — `LeaderboardSnapshot` carries named
-  boards (`boards: Map<String, List<LeaderboardRow>>`), the moshpit publishes
-  through Redis and the lobby reads it. A PVE instance publishing "furthest
-  zone" and "fastest boss clear" boards would make split progression *visible*
-  rather than merely absent.
-- **Level gates the starting kit.** Higher PVE rank starts zone 0 with
-  something better than the M1911. Risks undermining the zone-grant pacing.
-- **Level is cosmetic.** A survivor rank shown on the scoreboard, nothing more.
+**The guardrail, which is hard to retrofit: unlock sidegrades, not upgrades.**
 
-Leaning records. It needs no new gating rules, it reuses the leaderboard, and a
-wave number is a thing players compare with each other without being told to.
+The mode's core progression beat is the zone grant — pushing deeper to earn new
+weapons. If a veteran starts zone 0 holding something that outclasses the zone 2
+reward, that beat is dead for exactly the players who have played most, and the
+difficulty curve has to be rebuilt around who is in the lobby. Starting sets
+should change *how* you open a run, not how strong you open it:
+
+- a shotgun start instead of a sidearm start — different range profile, same tier
+- more starting ammo rather than a better gun
+- a utility slot: one grenade, a revive charge, a brief shield on wave 1
+- **skins and titles, which cost nothing to balance**
+
+### Skins are already built
+
+This is the cheapest reward in the project and most of it exists. There is a
+`SkinProvider` interface with two implementations — `PermissionSkinsProvider`
+and `ProgressionSkinProvider` — and the progression one already grants skins by
+level:
+
+```kotlin
+val skins = itemProgression.skins.filter {
+    level >= it.requiredLevel && prestige >= it.requiredPrestige
+}
+```
+
+Five skins ship today (AR14 Blossom, M1911 Phoenix, Revolver Gold, Thompson
+Scorching Sun, and an unnamed Tomy one), each a small asset: a `Texture`, an
+`Icon`, `IconProperties` for the loadout render, and a `Parent` naming the base
+weapon. The loadout UI already lists and applies them.
+
+So PVE skin unlocks need **no new system** — a PVE-side `SkinProvider` reading
+PVE level, pointed at PVE-flavoured skins. The art is the work, not the code.
+
+Skins are also the one reward that survives the sidegrade rule intact: a gold
+Remington is a flex with no balance consequence whatsoever, which makes it the
+right thing to hang the deepest ranks on. Alien-tech weapon finishes earned from
+the ship fit the fiction and give the hextech palette somewhere new to go.
+
+**The strongest option for a mode that wants to be hard: unlock difficulty, not
+power.** Rank gates access to harder run tiers — longer, denser, nastier variant
+stats — with their own leaderboards. Progression then buys *more challenge*,
+which is the one reward that cannot trivialise the content it unlocks. Worth
+designing toward even if the first version ships with none of it.
+
+None of this is near-term. It needs the mode to exist and be fun first, and a
+level curve tuned against real run times rather than guesses.
 
 ---
 
