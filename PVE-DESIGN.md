@@ -131,7 +131,59 @@ level curve tuned against real run times rather than guesses.
 
 ---
 
-## 1. The shape of a run
+## 1. Parties
+
+**You party up in the lobby. One member joins PVE and the whole party is taken
+with them.**
+
+Nothing like this exists yet. It is the largest single piece of new work in the
+design, and almost none of the difficulty is in the party itself -- grouping
+players in one server is easy. The difficulty is that **party state has to
+survive crossing to another server.**
+
+Three routes, in order of preference:
+
+1. **Redis.** Already a dependency: `RedisClient` and `LeaderboardSnapshot`
+   publish from moshpit and are read by the lobby, so both instances already
+   talk through it. The lobby writes the party, refers every member, and the PVE
+   instance reads it back by player UUID. No trust problem, no payload limit,
+   and parties survive a reconnect. Cost: PVE now hard-depends on Redis being
+   up, where today a Redis outage only costs the leaderboard -- see the
+   `Redis publish failed` warning in the local log for what that looks like.
+2. **Referral payload.** `referToServer` carries up to 4KB. `LobbyConfig`
+   already warns this passes through the client and must be HMAC-signed, so it
+   is workable but it is a security surface, and a tampered payload means a
+   forged party.
+3. **PVE-side grouping only.** No lobby parties; players who arrive together
+   group up in PVE. Much less work and no cross-server state, but it does not
+   do what was asked.
+
+Redis is the right answer, and it is worth noting that it also unlocks the
+shared-progression option that was closed off earlier.
+
+The party also has to decide things the referral does not:
+
+- **Who can start a run, and what happens to members still loading.** A referral
+  is per-player and they will not all land at once.
+- **Capacity.** If PVE runs are capped, a party of six cannot half-enter.
+- **What happens on disconnect mid-run** -- rejoin into the running session, or
+  lost until it ends.
+
+OPEN: party size cap.
+
+Parties gate three other features, which is why they sit this high in the doc:
+the revive window needs to know who your party is, spectate-on-timeout needs
+somebody to watch, and "whole party down ends the run" needs a party to count.
+The prototype treats everyone present as one implicit party, which is enough to
+build and test all three.
+
+Parties are explicitly **not** in the prototype. The prototype is waves on a
+flat world with whoever is standing there; parties are a lobby feature plus
+cross-instance state and should be built once the mode is proven fun.
+
+---
+
+## 2. The shape of a run
 
 Sequential zones, each gated behind the last. Clearing a zone's waves opens the
 next and moves everyone forward; you do not go back.
@@ -178,7 +230,7 @@ is kinder on a public server; full restart is the tenser read.
 
 ---
 
-## 2. Weapons
+## 3. Weapons
 
 Reaching a zone grants its weapons to everyone, free. No currency, no wall-buys.
 
@@ -209,7 +261,7 @@ reduced rate, so PVE is not the fastest path to prestige.
 
 ---
 
-## 3. Enemies
+## 4. Enemies
 
 Vanilla ships a Void/insectoid bestiary that already reads as alien, with
 models, animations, combat actions and full audio. Nothing needs modelling.
@@ -273,7 +325,7 @@ that a wave actually commits to the players.
 
 ---
 
-## 4. Map and markers
+## 5. Map and markers
 
 No engine change needed. Arena markers are already a free-form
 `name -> Transform` map per arena, and the live world uses prefixes `spawn:`,
@@ -297,7 +349,7 @@ arrive rather than pop in.
 
 ---
 
-## 5. Difficulty
+## 6. Difficulty
 
 The mode should be hard. Not hard as in "unfair spike at wave 9" — hard as in a
 run is an achievement and most parties do not finish on their first night.
@@ -335,10 +387,40 @@ Also worth tuning explicitly, because the defaults will be wrong:
 - **The breather between waves.** Short enough to stay tense, long enough to
   reposition. This is where `PveCountdown` earns its place.
 
-### Death -- settled
+### Death and revive -- settled
 
-**You die, you are returned to the lobby.** No respawn, no revive, no
-spectating. One life per run.
+**You go down, not out. A party member has 20 seconds to revive you. If the
+timer runs out you spectate your party; if there is no party left to watch, you
+go back to the lobby.**
+
+| situation | outcome |
+|---|---|
+| revived inside 20s | back in the fight |
+| timer expires, party still alive | **spectate** |
+| timer expires, solo | returned to the lobby |
+| whole party down | run ends, everyone returned together |
+
+Spectating is nearly free. `SpectatorManager` already exists for the elimination
+mode: an object wrapping the engine's real `Spectating` component, with
+`beginSpectating`, `retarget` on each death, and a release when the session
+ends. The engine handles the body, collision, visibility and HUD. It should
+move out of `minigame/elimination/` into the shared engine package, since it
+will then have two callers and is not elimination-specific.
+
+This is the classic co-op answer and it resolves the risk that straight
+ejection carried: a player downed on wave 4 is a problem their friends can
+solve, not an exit. It keeps the stakes -- a wipe is still a wipe, and dying
+alone still ends your run -- while giving the party something to do about it.
+
+Downed state needs deciding in detail, but the shape is standard: immobile or
+crawling, no weapons, a visible timer, a revive that requires a party member to
+stand near you for a few seconds rather than touch a key once. The revive
+timer should pause or not while another player is actively reviving -- pick
+one and be consistent.
+
+Solo players have no revive. Down is death when there is nobody to come for
+you, which is a real difficulty difference between solo and group play and
+should be acknowledged in tuning rather than ignored.
 
 The mechanism exists: `LobbyReferral` already refers players from moshpit back
 to the lobby with `referToServer`, and the PVE instance does the same on death
@@ -347,23 +429,17 @@ instead of on `/lobby`.
 This is the hardest of the three options and it suits a mode that wants to be
 challenging -- it makes every wave matter and gives a run real stakes.
 
-Two consequences worth designing around rather than discovering:
+**Decide what ends the run.** If the last survivor keeps going alone, the mode
+is unwinnable solo at depth and they are waiting to lose. Ending the run when
+the whole party is down, and returning everyone together, reads better and
+keeps a group on the same cadence.
 
-- **Co-op gets lonely fast.** A player who dies on wave 4 of 15 is simply gone
-  while their friends play for another half hour. In a mode meant to be played
-  together, that is the single biggest risk to whether people queue again. Worth
-  considering a limited counter later -- one revive per zone, or re-entry at the
-  next zone boundary -- without softening it into respawn-on-demand.
-- **Decide what ends the run.** If the last survivor keeps going alone, the mode
-  is unwinnable solo at depth and they are waiting to lose. Ending the run when
-  the party is wiped, and returning everyone together, reads better and keeps a
-  group on the same cadence.
-
-OPEN: does a death end the run for the party, or only for the player?
+OPEN: when the last standing player is downed, does the run end immediately for
+everyone, or does their 20 seconds still run with nobody able to use it?
 
 ---
 
-## 6. Code shape
+## 7. Code shape
 
 A mode in this engine is a `Config` + a `Countdown` + a `MiniGame`, registered
 through `MiniGameEngine.registerGame`, inheriting arena handling, spawn
@@ -440,7 +516,7 @@ drops are close to free.
 
 ---
 
-## 7. Build order
+## 8. Build order
 
 1. **Spike:** a `SpawnNPC` asset fired by a command, spawning one tiered
    crawler that chases and attacks a player -- then find out whether its death
@@ -460,7 +536,7 @@ Steps 1–2 are the risky ones; after that it is content.
 
 ---
 
-## 8. On originality
+## 9. On originality
 
 The premise is not new — wave survival against aliens in a crashed ship has
 been made before, and the round structure is Zombies'. What is yours is the
