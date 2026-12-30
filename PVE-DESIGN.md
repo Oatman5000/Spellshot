@@ -335,9 +335,31 @@ Also worth tuning explicitly, because the defaults will be wrong:
 - **The breather between waves.** Short enough to stay tense, long enough to
   reposition. This is where `PveCountdown` earns its place.
 
-OPEN: downed-and-revive, or straight death with a respawn at the zone start on
-the next wave? Revive is better design and more work; respawn-next-wave is
-nearly free because the existing respawn handler already does it.
+### Death -- settled
+
+**You die, you are returned to the lobby.** No respawn, no revive, no
+spectating. One life per run.
+
+The mechanism exists: `LobbyReferral` already refers players from moshpit back
+to the lobby with `referToServer`, and the PVE instance does the same on death
+instead of on `/lobby`.
+
+This is the hardest of the three options and it suits a mode that wants to be
+challenging -- it makes every wave matter and gives a run real stakes.
+
+Two consequences worth designing around rather than discovering:
+
+- **Co-op gets lonely fast.** A player who dies on wave 4 of 15 is simply gone
+  while their friends play for another half hour. In a mode meant to be played
+  together, that is the single biggest risk to whether people queue again. Worth
+  considering a limited counter later -- one revive per zone, or re-entry at the
+  next zone boundary -- without softening it into respawn-on-demand.
+- **Decide what ends the run.** If the last survivor keeps going alone, the mode
+  is unwinnable solo at depth and they are waiting to lose. Ending the run when
+  the party is wiped, and returning everyone together, reads better and keeps a
+  group on the same cadence.
+
+OPEN: does a death end the run for the party, or only for the player?
 
 ---
 
@@ -386,11 +408,32 @@ resolving an asset by id and calling `InteractionContext.execute` on a
 `RootInteraction`. The same pattern applies, so the wave table, the enemy mix
 and the stat tiers are all editable without touching the jar.
 
-What is still unproven: whether the plugin can be **notified when a spawned NPC
-dies**, which is what tells a wave it is over. Counting is the one piece with no
-precedent in either the plugin or the vanilla assets, and it is what the spike
-has to answer. Fallbacks if no death event is reachable: poll the living NPCs in
-the zone on a timer, or drive wave end off a timer plus a clear check.
+### Wave completion -- settled
+
+Both earlier unknowns are closed.
+
+**Deaths are observable.** `MiniGameDeathHandler` already extends
+`DeathSystems.OnDeathSystem`, and the only thing making it player-specific is
+`getQuery()` returning `Player.getComponentType()`. An NPC death system is the
+same class with a different query.
+
+**Spawning returns a handle.** The NPC spawn call used by the vanilla
+`/npc spawn` command has the shape
+
+```
+(Ref, NPCComponent, Store, int, Vector3dc, Rotation3fc, int, TriConsumer) -> Ref
+```
+
+so each spawned alien comes back as a `Ref`. That means a wave does not have to
+count blindly: attach a `PveEnemyComponent` carrying the session and wave number
+to every spawn, and have the death system query that component and decrement.
+This is the same shape as `ThrowExplosiveComponent` and `ThrowExplosiveSystem`,
+which already work.
+
+Spawning directly also sidesteps a problem with the asset route: a `SpawnNPC`
+interaction needs an `InteractionContext`, and a wave started from a command or
+a timer has none. Keep the `SpawnNPC` assets as the data (pools, counts,
+weights); drive them from code holding the refs.
 
 `PowerUpManager` already exists and drops power-ups at markers — Zombies-style
 drops are close to free.
