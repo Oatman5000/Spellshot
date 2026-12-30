@@ -20,6 +20,8 @@ import net.spellshot.moshpit.minigame.engine.KillWeapons
 
 class MiniGameDamageHandler(val engine: MiniGameEngine) : DamageEventSystem() {
 
+    private val logger = org.slf4j.LoggerFactory.getLogger(MiniGameDamageHandler::class.java)
+
     override fun getQuery(): Query<EntityStore?> {
         return Player.getComponentType()
     }
@@ -64,7 +66,29 @@ class MiniGameDamageHandler(val engine: MiniGameEngine) : DamageEventSystem() {
         if (source is Damage.EntitySource) {
             val damager = source.ref.store.getComponent(source.ref, PlayerRef.getComponentType())
             if (damager == null) {
-                engine.plugin.logger.atWarning().log("Damager is null")
+                // A non-player damager -- an NPC, a falling block, a trap. There is
+                // no team to check and no kill to credit, so the rest of this method
+                // has nothing to do with it.
+                //
+                // This used to call HytaleLogger.atWarning(), and that one line killed
+                // every PVE enemy that managed to land a hit. shadowJar relocates
+                // com.google.common -> net.spellshot.shaded.guava, which rewrote the
+                // RETURN TYPE of atWarning() in our bytecode, because Flogger's
+                // LoggingApi lives under com.google.common.flogger. The server's own
+                // HytaleLogger still returns the unshaded type, so the call resolved to
+                // NoSuchMethodError at runtime -- inside a damage event, which the
+                // engine handles by logging "Exception while ticking entity
+                // interactions! Removing!" and deleting the attacking entity.
+                //
+                // It read in game as aliens despawning the instant they hit you. It was
+                // latent for as long as the warning existed: until PVE, nothing but a
+                // player had ever damaged a player here, so the branch never ran.
+                //
+                // slf4j, like the rest of the codebase. The relocation now excludes
+                // Flogger as well (see moshpit/build.gradle.kts), so this is belt and
+                // braces -- but the log level is right either way: a monster hitting a
+                // player is ordinary, not a warning.
+                logger.debug("damage from a non-player source; no team or kill to record")
                 return
             }
             // You are trivially "in the same team" as yourself, so this used to cancel

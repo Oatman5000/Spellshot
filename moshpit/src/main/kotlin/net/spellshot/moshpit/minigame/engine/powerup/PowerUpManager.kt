@@ -23,6 +23,7 @@ import java.util.function.BiConsumer
 class PowerUpManager(val engine: MiniGameEngine) {
 
     private val logger = HytaleLogger.forEnclosingClass()
+    private val slf4jLogger = org.slf4j.LoggerFactory.getLogger(PowerUpManager::class.java)
 
     private val scheduledSpawns = mutableListOf<PowerUpScheduledSpawn>()
 
@@ -52,8 +53,15 @@ class PowerUpManager(val engine: MiniGameEngine) {
                             if (populatedPowerUps.contains(powerUpSpawn.key) || scheduledSpawns.any { it.key == powerUpSpawn.key }) continue
                             val parts = powerUpSpawn.key.split(":")
                             if (parts.size < 2) {
-                                logger.atWarning()
-                                    .log("Invalid power-up spawn key ${powerUpSpawn.key} in arena ${arena.id}")
+                                // slf4j, not HytaleLogger.atWarning(): the shadowJar
+                                // relocation of com.google.common rewrites Flogger's
+                                // LoggingApi return type and turns that call into a
+                                // runtime NoSuchMethodError. See MiniGameDamageHandler
+                                // for the full story -- it cost a day of PVE debugging.
+                                slf4jLogger.warn(
+                                    "Invalid power-up spawn key {} in arena {}",
+                                    powerUpSpawn.key, arena.id
+                                )
                                 continue
                             }
                             val type = PowerUpType.valueOf(parts[1])

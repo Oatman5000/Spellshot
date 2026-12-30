@@ -62,7 +62,22 @@ tasks.register<Copy>("fetchServerSources") {
 }
 
 tasks.shadowJar {
-    relocate("com.google.common", "net.spellshot.shaded.guava")
+    relocate("com.google.common", "net.spellshot.shaded.guava") {
+        // Flogger is NOT ours to relocate. HytaleLogger.atWarning() and friends
+        // return com.google.common.flogger.LoggingApi, a type that lives on the
+        // SERVER's classpath. Relocating it rewrites the return type in our
+        // bytecode only, so every such call compiles cleanly and then dies at
+        // runtime with
+        //   NoSuchMethodError: 'net.spellshot.shaded.guava.flogger.LoggingApi
+        //    com.hypixel.hytale.logger.HytaleLogger.atWarning()'
+        // Inside a damage event the engine catches that, logs "Exception while
+        // ticking entity interactions! Removing!" and deletes the entity -- which
+        // is why PVE aliens vanished the instant they landed a hit.
+        //
+        // We bundle no Flogger of our own, so there is nothing here to shade: the
+        // only references are to the server's copy, and they must stay unshaded.
+        exclude("com.google.common.flogger.**")
+    }
     archiveFileName.set("moshpit-plugin.jar")
     // Bundle kotlin-stdlib, exclude kotlin-reflect. Both halves matter, and the
     // two runtimes pull in opposite directions:

@@ -24,7 +24,16 @@ dependencies {
     implementation("org.mongodb:bson:5.2.1")
 }
 tasks.shadowJar {
-    relocate("com.google.common", "net.spellshot.shaded.guava")
+    relocate("com.google.common", "net.spellshot.shaded.guava") {
+        // Same exclusion as moshpit, for the same reason. Flogger's LoggingApi is
+        // the return type of HytaleLogger.atWarning() and lives on the SERVER's
+        // classpath; relocating it rewrites the return type in our bytecode only
+        // and turns the call into a runtime NoSuchMethodError. No lobby code calls
+        // it today -- this is here so the first one that does does not spend a day
+        // being debugged as an entity bug, which is exactly what happened in
+        // moshpit (see MiniGameDamageHandler).
+        exclude("com.google.common.flogger.**")
+    }
     archiveFileName.set("lobby-plugin.jar")
     // Bundle kotlin-stdlib, exclude kotlin-reflect. Both halves matter, and the
     // two runtimes pull in opposite directions:
