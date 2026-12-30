@@ -514,16 +514,60 @@ weights); drive them from code holding the refs.
 `PowerUpManager` already exists and drops power-ups at markers — Zombies-style
 drops are close to free.
 
+**Removal is NOT a death.** Measured in game on 30 Dec: with one wave-4 crawler
+still alive, `Store.removeEntity(ref, RemoveReason.REMOVE)` produced no death
+event, no decrement and no wave clear. The entity simply vanished and the
+counter stayed at 1 forever.
+
+That is the right behaviour for a kill counter — you do not want a despawn to
+read as a kill — but it means `PveSession` **cannot** rely on the death hook
+alone to know a wave is finished. Anything that removes an enemy without killing
+it strands the wave:
+
+- an enemy wandering out of a loaded chunk
+- a `DespawnComponent` timer expiring
+- the session itself cleaning up on wipe or disconnect
+- an engine-level removal, e.g. the "Exception while ticking entity
+  interactions! Removing!" path that deleted every attacking alien until the
+  Flogger relocation bug was fixed
+
+So the session needs a second path: keep the spawned `Ref`s (the spawner already
+hands them back through `onSpawned`), and on a timer sweep for refs where
+`isValid` is false, decrementing those too. The spike's `/pve clear` learned this
+the expensive way — it threw `IllegalStateException: Invalid entity reference!`
+once per already-dead ref, because nothing prunes the list when an enemy dies.
+
+A wave should therefore be considered cleared when **no live ref remains**, not
+when the death count reaches the spawn count.
+
 ---
 
 ## 8. Build order
 
-1. **Spike:** a `SpawnNPC` asset fired by a command, spawning one tiered
+1. ~~**Spike:** a `SpawnNPC` asset fired by a command, spawning one tiered
    crawler that chases and attacks a player -- then find out whether its death
-   is observable from the plugin. Spawning is near-certain; the death signal is
-   the actual unknown, and the wave loop depends on it.
+   is observable from the plugin.~~ **DONE 30 Dec.** `/pve spawn Crawler_Void 5`,
+   killed, `wave 1 cleared` fired on the last death. Deaths are observable;
+   removals are not (see section 7).
+
+   Two things the spike taught that were not on anyone's list. The hostile
+   faction is narrow: of ~30 vanilla attitude files exactly one, `Void.json`,
+   lists `Player` as Hostile, so our aliens need their own attitude group
+   modelled on it — a goblin with a melee weapon will simply ignore you. And a
+   `HytaleLogger.atWarning()` call in `MiniGameDamageHandler` had been dead code
+   since it was written, because nothing but a player had ever damaged a player;
+   the shadowJar relocation of `com.google.common` rewrites Flogger's
+   `LoggingApi` return type, so the first alien to land a hit triggered
+   `NoSuchMethodError` inside a damage event and the engine deleted the attacker.
+   It read in game as aliens despawning on contact.
+
 2. **Vertical slice:** zone 0 only, three waves, win on clear, lose on wipe. No
    doors, no grants, no boss. Played until the loop feels right.
+
+   Partly done: `/pve run <role> <waves>` chains waves with a 5s gap and a
+   `3 + 2(n-1)` count curve, verified in game to 7 enemies on wave 3. What is
+   still missing is the lose condition — nothing watches for a player wipe — and
+   the whole thing lives in a debug command rather than a session.
 3. Wave tables and scaling, once the scaling question above is answered.
 4. Zone gating and weapon grants.
 5. Boss.

@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.query.Query
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
+import net.spellshot.core.framework.EcsService
 import org.slf4j.LoggerFactory
 
 /**
@@ -21,6 +22,7 @@ import org.slf4j.LoggerFactory
  * killed by fall damage, by another alien, or by anything else still counts, and
  * nothing that was not spawned by a wave can ever decrement one.
  */
+@EcsService
 class PveEnemyDeathSystem(private val waves: PveWaveTracker) : DeathSystems.OnDeathSystem() {
 
     override fun getQuery(): Query<EntityStore> = PveEnemyComponent.componentType

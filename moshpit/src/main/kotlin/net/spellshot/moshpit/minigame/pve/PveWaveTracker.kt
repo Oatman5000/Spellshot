@@ -1,6 +1,7 @@
 package net.spellshot.moshpit.minigame.pve
 
 import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -16,6 +17,7 @@ import java.util.concurrent.atomic.AtomicLong
  * runs the wave, while deaths arrive on the world thread through
  * [PveEnemyDeathSystem], so the counters are atomic and the map is concurrent.
  */
+@Service
 class PveWaveTracker {
 
     private val nextId = AtomicLong(1)

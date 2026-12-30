@@ -1,11 +1,13 @@
 package net.spellshot.moshpit.minigame.pve
 
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes
+import com.hypixel.hytale.component.Ref
 import com.hypixel.hytale.component.Store
 import com.hypixel.hytale.math.vector.Transform
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import com.hypixel.hytale.server.npc.NPCPlugin
 import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
 
 /**
  * Spawns a wave of aliens at marker positions.
@@ -33,6 +35,7 @@ import org.slf4j.LoggerFactory
  * be spawned directly - a variant needs to be created!", which is the same thing
  * the asset survey found: the spawnable alien configs are all Variants.
  */
+@Service
 class PveWaveSpawner(private val tracker: PveWaveTracker) {
 
     /**
@@ -50,6 +53,7 @@ class PveWaveSpawner(private val tracker: PveWaveTracker) {
         at: Transform,
         waveId: Long,
         tier: String? = null,
+        onSpawned: ((Ref<EntityStore>) -> Unit)? = null,
     ): Int {
         val npc = NPCPlugin.get() ?: run {
             logger.error("PVE: NPCPlugin unavailable; cannot spawn '{}'", roleName)
@@ -88,9 +92,17 @@ class PveWaveSpawner(private val tracker: PveWaveTracker) {
                         PveEnemyComponent(waveId = waveId, tier = tier ?: roleName)
                     )
                     tracker.onEnemySpawned(waveId)
+                    onSpawned?.invoke(ref)
                 }
-            }.onSuccess { spawned++ }
-                .onFailure { logger.error("PVE: spawn {} of '{}' failed", i + 1, roleName, it) }
+            }.onSuccess { pair ->
+                // spawnEntity returns null for an invalid role index rather than
+                // throwing, so "did not throw" is not "spawned". Counting the
+                // return is what keeps the tracker honest: a null here would
+                // otherwise inflate the wave by one enemy that never existed,
+                // and the wave would never clear.
+                if (pair != null) spawned++
+                else logger.error("PVE: spawn {} of '{}' returned null", i + 1, roleName)
+            }.onFailure { logger.error("PVE: spawn {} of '{}' failed", i + 1, roleName, it) }
         }
 
         if (spawned != count) {
