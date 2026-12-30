@@ -104,13 +104,16 @@ val skins = itemProgression.skins.filter {
 }
 ```
 
-Five skins ship today (AR14 Blossom, M1911 Phoenix, Revolver Gold, Thompson
-Scorching Sun, and an unnamed Tomy one), each a small asset: a `Texture`, an
-`Icon`, `IconProperties` for the loadout render, and a `Parent` naming the base
-weapon. The loadout UI already lists and applies them.
+**No skins ship.** The five that used to (AR14 Blossom, M1911 Phoenix, Revolver
+Gold, Thompson Scorching Sun, an unnamed Tomy one) were upstream Everlands art
+and have been deleted. The system that grants them is ours and remains intact.
+
+A skin is a small asset: a `Texture`, an `Icon`, `IconProperties` for the
+loadout render, and a `Parent` naming the base weapon. Both skin providers
+default to an empty list, so adding one is art plus a config entry.
 
 So PVE skin unlocks need **no new system** — a PVE-side `SkinProvider` reading
-PVE level, pointed at PVE-flavoured skins. The art is the work, not the code.
+PVE level, pointed at PVE-flavoured skins. The art is the whole job.
 
 Skins are also the one reward that survives the sidegrade rule intact: a gold
 Remington is a flex with no balance consequence whatsoever, which makes it the
