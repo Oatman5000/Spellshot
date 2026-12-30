@@ -54,16 +54,39 @@ would couple PVE's lifecycle to moshpit's process.
   the server's working directory, so a separate instance means separate levels,
   prestige and stats. A player's PVP level would not exist in PVE.
 
-That last one needs a decision before any code:
+### Progression is split — settled
 
-OPEN: does PVE share progression with PVP?
-  - *Separate* is free and arguably correct — PVE levels mean something
-    different from PVP levels.
-  - *Shared* needs `UserStore` backed by something both instances reach. Redis
-    is already a dependency (the leaderboard publishes through it), so the
-    machinery is half there, but making progression network-backed is a real
-    piece of work and a new failure mode: the Redis warning in the local log
-    shows what happens when it is not reachable.
+PVE keeps its own progression. The PVE instance writes its own
+`spellshot/users.json` and knows nothing about PVP levels. This costs no code:
+it is what happens by default once the instance is separate.
+
+**Operational trap.** Do not copy moshpit's `spellshot/` directory onto the PVE
+instance to "give players their levels". That forks every player's record into
+two divergent files that can never be reconciled, and it is the same class of
+mistake as hand-copying `MiniGameArenaResource.json` onto a running server. The
+PVE instance should start with no progression directory and build its own. The
+release checklist's existing "do NOT upload `spellshot/`" rule now covers three
+instances, not two.
+
+**What a PVE level is for** is the question splitting raises. In PVP, level
+gates weapons through `LoadoutService`. In PVE, zones grant weapons, so level
+gates nothing — PVE XP would be a number that climbs and does nothing.
+
+Options, none settled:
+
+- **Records instead of levels.** Track furthest zone, best wave, boss kills,
+  fastest clear. Fits a run-based mode better than a level bar, and the
+  leaderboard machinery already exists — `LeaderboardSnapshot` carries named
+  boards (`boards: Map<String, List<LeaderboardRow>>`), the moshpit publishes
+  through Redis and the lobby reads it. A PVE instance publishing "furthest
+  zone" and "fastest boss clear" boards would make split progression *visible*
+  rather than merely absent.
+- **Level gates the starting kit.** Higher PVE rank starts zone 0 with
+  something better than the M1911. Risks undermining the zone-grant pacing.
+- **Level is cosmetic.** A survivor rank shown on the scoreboard, nothing more.
+
+Leaning records. It needs no new gating rules, it reuses the leaderboard, and a
+wave number is a thing players compare with each other without being told to.
 
 ---
 
@@ -335,8 +358,6 @@ drops are close to free.
 
 ## 7. Build order
 
-0. **Decide the progression question** in section 0 -- it is the only decision
-   that is expensive to reverse once players have levels on two instances.
 1. **Spike:** a `SpawnNPC` asset fired by a command, spawning one tiered
    crawler that chases and attacks a player -- then find out whether its death
    is observable from the plugin. Spawning is near-certain; the death signal is
