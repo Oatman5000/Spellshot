@@ -8,6 +8,65 @@ marked OPEN.
 
 ---
 
+## 0. Where it runs
+
+**Its own instance, reached from a "PVE" button in the lobby — separate from
+the moshpit entirely.**
+
+The lobby's server selector is already built for this. `LobbyConfig.servers` is
+a list of `LobbyServerEntry(id, name, description, host, port, icon)` with a
+`serverById` lookup, currently holding one entry — `moshpit`, labelled "PVP".
+Adding PVE is one more entry:
+
+```kotlin
+LobbyServerEntry(
+    id = "pve",
+    name = "PVE",
+    description = "The Crash  ·  wave survival",
+    port = 5525,
+    icon = "Images/....png"
+)
+```
+
+Handoff is native: `PlayerRef.referToServer(host, port)` sends a referral packet
+and the client reconnects. No proxy, no coordinator.
+
+### Why a separate instance rather than a world inside moshpit
+
+It removes the run-length ceiling. A long PVE run inside the moshpit instance
+would sit awkwardly beside the vote rotation; on its own instance there is no
+rotation to block, so a run can take as long as the design wants. That is the
+whole reason the question of run length stops being a constraint below.
+
+The alternative — one instance, two worlds, routed by referral payload — is
+possible (the referral carries up to 4KB) but worse here: `LobbyConfig` already
+warns that payload passes through the client and must be HMAC-signed, and it
+would couple PVE's lifecycle to moshpit's process.
+
+### What it costs
+
+- A third AMP instance on its own port, kept on the **same Hytale version** as
+  the other two. Update 8 changed the protocol; a version-mismatched third
+  instance is a third way for players to be unable to connect.
+- A third Gradle module (`pve/`) alongside `core`, `moshpit`, `lobby`, with its
+  own jar and asset pack, and a third entry in the release checklist.
+- **Progression splits.** `UserStore` writes `spellshot/users.json` relative to
+  the server's working directory, so a separate instance means separate levels,
+  prestige and stats. A player's PVP level would not exist in PVE.
+
+That last one needs a decision before any code:
+
+OPEN: does PVE share progression with PVP?
+  - *Separate* is free and arguably correct — PVE levels mean something
+    different from PVP levels.
+  - *Shared* needs `UserStore` backed by something both instances reach. Redis
+    is already a dependency (the leaderboard publishes through it), so the
+    machinery is half there, but making progression network-backed is a real
+    piece of work and a new failure mode: the Redis warning in the local log
+    shows what happens when it is not reachable.
+
+---
+
 ## 1. The shape of a run
 
 Sequential zones, each gated behind the last. Clearing a zone's waves opens the
@@ -21,9 +80,23 @@ next and moves everyone forward; you do not go back.
 | 3 | Reactor core | 10–12 | the boss door |
 | 4 | Bridge | boss | run ends |
 
-A run is **finite**. It ends at the boss, win or lose. That is deliberate: the
-moshpit rotates games by vote, and an endless mode would either never release
-its players or have to be cut off arbitrarily mid-run.
+A run is **finite**. It ends at the boss, win or lose.
+
+On its own instance there is no rotation to block, so run length is a design
+choice rather than a constraint — the table above is a starting point, not a
+ceiling. If a run should be an hour, add zones. The honest limit is how long a
+party will stay: a wipe at wave 14 of 15 with no progress kept is the kind of
+thing that makes people stop queueing, which is an argument for either a
+mid-run checkpoint or for keeping the first version short enough to finish.
+
+OPEN: run length. Five zones as written is roughly 45–60 minutes. Build the
+vertical slice first and time a single zone before committing to a number —
+three waves will take as long as they take, and everything else multiplies out
+from that measurement.
+
+Endless-after-boss and cross-run meta progression are both still open as
+*additions*, and both are cheaper once the mode exists on its own instance.
+Neither should be designed before a single zone is proven fun.
 
 ### What sequential costs, and the mitigation
 
@@ -212,7 +285,8 @@ strategies, the death/respawn/damage handlers, the loadout UI and
 `PowerUpManager`.
 
 ```
-minigame/pve/
+pve/                  NEW gradle module, sibling of moshpit and lobby
+  src/.../minigame/pve/
   PveConfig.kt        zones, wave tables, weapon grants, enemy pools
   PveCountdown.kt     between-wave breather, same pattern as the others
   PveMiniGame.kt      session: current zone, current wave, win/lose
@@ -261,6 +335,8 @@ drops are close to free.
 
 ## 7. Build order
 
+0. **Decide the progression question** in section 0 -- it is the only decision
+   that is expensive to reverse once players have levels on two instances.
 1. **Spike:** a `SpawnNPC` asset fired by a command, spawning one tiered
    crawler that chases and attacks a player -- then find out whether its death
    is observable from the plugin. Spawning is near-certain; the death signal is
@@ -271,6 +347,9 @@ drops are close to free.
 4. Zone gating and weapon grants.
 5. Boss.
 6. The map itself, built against the marker conventions.
+7. Stand up the third AMP instance and add the PVE entry to `LobbyConfig`.
+   Last, deliberately: everything before this is testable with StartServer.bat
+   on a single instance, and the lobby button is the cheapest part to add.
 
 Steps 1–2 are the risky ones; after that it is content.
 
