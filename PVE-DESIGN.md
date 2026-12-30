@@ -1,0 +1,286 @@
+# PVE: the crashed ship
+
+A wave-based dungeon crawl. An alien ship comes down; players fight outside it,
+break in, and descend through it to the thing that was flying it.
+
+Status: **design only.** No code written. Decisions below are settled unless
+marked OPEN.
+
+---
+
+## 1. The shape of a run
+
+Sequential zones, each gated behind the last. Clearing a zone's waves opens the
+next and moves everyone forward; you do not go back.
+
+| Zone | Where | Waves | Opens |
+|---|---|---|---|
+| 0 | Crash site, outside the hull | 1–3 | the airlock |
+| 1 | Airlock / entry bay | 4–6 | the hold |
+| 2 | Cargo hold | 7–9 | the core |
+| 3 | Reactor core | 10–12 | the boss door |
+| 4 | Bridge | boss | run ends |
+
+A run is **finite**. It ends at the boss, win or lose. That is deliberate: the
+moshpit rotates games by vote, and an endless mode would either never release
+its players or have to be cut off arbitrarily mid-run.
+
+### What sequential costs, and the mitigation
+
+Zombies' tension comes from *spatial choice* — spending points to open a door,
+trading safety for room to kite, and retreating to ground you know. Sealing
+zones behind the party removes that: each zone is a closed box for its three
+waves, so the only lever players have is positioning inside it.
+
+So each zone has to be **big enough to move in** and have **more than one
+defensible spot**. A corridor with one door is a shooting gallery. If a zone
+plays flat in testing, the fix is the map, not the wave table.
+
+OPEN: whether a wiped party restarts the run or restarts the zone. Zone restart
+is kinder on a public server; full restart is the tenser read.
+
+---
+
+## 2. Weapons
+
+Reaching a zone grants its weapons to everyone, free. No currency, no wall-buys.
+
+| Zone | Granted |
+|---|---|
+| 0 | M1911, Combat Knife |
+| 1 | Revolver, DoubleBarrel |
+| 2 | Thompson, FAMP10 |
+| 3 | AR14, Famas, Remington 870 |
+| 4 | M40 |
+
+Rationale: an economy is a whole subsystem — points, a wall-buy interaction, a
+HUD element, balancing — and none of it exists today. Granting on entry gets
+the "new zone, new toys" beat with no new systems, and the existing loadout UI
+can show what the zone unlocked.
+
+The progression here is **pacing**, not power: the player's reward for pushing
+deeper is a different way to fight, so the roster should spread across
+archetypes rather than climb a damage ladder. Sidearm, then shotgun/revolver,
+then automatics, then rifles, then the sniper for the boss arena.
+
+This does mean level-gating is bypassed inside PVE. A level 3 player holds an
+AR14 in zone 3. That is fine and probably good — PVE is where new players learn
+the guns — but it is a deliberate break from the loadout rules, not an oversight.
+
+OPEN: do PVE kills award XP toward the normal progression? Leaning yes at a
+reduced rate, so PVE is not the fastest path to prestige.
+
+---
+
+## 3. Enemies
+
+Vanilla ships a Void/insectoid bestiary that already reads as alien, with
+models, animations, combat actions and full audio. Nothing needs modelling.
+
+Confirmed spawnable configs include `Crawler_Void`, `Larva_Void`, `Void_Eye`,
+`Void_Spawn_Entombed`, `Void_Spectre_Static`, `Void_Tentacle_Manual`, the
+`Scarak` family (`Scarak`, `Scarak_Seeker`, `Scarak_Defender`,
+`Dungeon_Scarak_Louse`, `Dungeon_Scarak_Fighter`, `Dungeon_Scarak_Broodmother`)
+and `Bear_Voidtaken`.
+
+| Zone | Trash | Introduces |
+|---|---|---|
+| 0 | `Larva_Void`, `Dungeon_Scarak_Louse` | nothing — teach the loop |
+| 1 | `Crawler_Void` | speed |
+| 2 | `Scarak_Seeker`, `Scarak_Defender` | an armoured type that punishes the pistol |
+| 3 | `Void_Spawn_Entombed`, `Void_Eye` | a ranged type, so cover matters |
+| 4 | boss + adds | — |
+
+**Boss: `Bear_Voidtaken`.** It already has charge, cone-slam, roar and tentacle
+attacks with windups and VFX — a multi-phase fight mostly exists. Fallback:
+`Dungeon_Scarak_Broodmother`.
+
+Note that `Scarak_Boss`, `Void_Eye` and `Scarak` are **not** NPCs — they are
+encounter/group configs (`NPCs`, `Groups`, `DeactivationDistance`). The
+spawnable ones are the `Variant` configs. `Scarak_Louse` is a role fragment
+(`IncludeRoles`) that vanilla nonetheless spawns by id, so it works.
+
+### Scaling — settled
+
+NPC stats are modifiable, so difficulty does not have to come from spawn counts
+alone. A `Variant` config references a base NPC and overrides it:
+
+```json
+{
+  "Type": "Variant",
+  "Reference": "Crawler_Void",
+  "Modify": {
+    "MaxHealth": 140,
+    "MaxSpeed": 1.35,
+    "AbsoluteDetectionRange": 72,
+    "LeashDistance": 512,
+    "LeashTimer": 0
+  }
+}
+```
+
+`Modify` accepts at least `MaxHealth`, `MaxSpeed`, `ViewRange`, `ViewSector`,
+`HearingRange`, `AbsoluteDetectionRange`, `AlertedRange`, `WanderRadius`,
+`LeashDistance`, `HardLeashDistance`, `LeashTimer`, `_CombatConfig` and
+`Appearance`.
+
+So each wave tier is an asset: `Spellshot_Crawler_T1`, `_T2`, `_T3` and so on.
+No code, no balance constants compiled into the jar, and tuning is a file edit
+plus a restart.
+
+**Leashing is the trap.** Vanilla NPCs leash back toward their spawn and give
+up the chase. Left at defaults, aliens will disengage mid-wave and wander home,
+which reads as broken AI rather than a design choice. Every PVE variant needs
+`LeashDistance` and `LeashTimer` raised, and detection ranges set wide enough
+that a wave actually commits to the players.
+
+---
+
+## 4. Map and markers
+
+No engine change needed. Arena markers are already a free-form
+`name -> Transform` map per arena, and the live world uses prefixes `spawn:`,
+`team:`, `powerup:`, `hardpoint:` and `airstrike:`. PVE adds its own:
+
+```
+pve:zone0:player:1..8      where players start / respawn in that zone
+pve:zone0:npc:1..6         wave spawn points for that zone
+pve:zone0:door             the gate that opens on zone clear
+pve:boss:spawn             boss spawn
+pve:boss:add:1..4          adds during the fight
+```
+
+Placed with `/arena loc set` like every other marker, and exported through the
+same `arena-markers.json` path the release checklist already describes. The
+existing hard-won rule applies: **never hand-copy `MiniGameArenaResource.json`
+onto a running server** — use `/arena import`.
+
+NPC spawn points want to be out of line of sight where possible, so enemies
+arrive rather than pop in.
+
+---
+
+## 5. Difficulty
+
+The mode should be hard. Not hard as in "unfair spike at wave 9" — hard as in a
+run is an achievement and most parties do not finish on their first night.
+
+Where difficulty should come from, in order of preference:
+
+1. **Enemy mix.** The sharpest difficulty lever is forcing players to switch
+   targets and weapons: a fast type that closes distance, an armoured type that
+   punishes chip damage, a ranged type that makes standing still lethal. A wave
+   of forty identical crawlers is tedious, not hard.
+2. **Pressure from more than one direction.** Multiple `pve:zoneN:npc` markers
+   placed so a wave arrives from two or three sides. This is a map decision and
+   it is worth more than any stat.
+3. **Stat tiers**, via the variant mechanism above — health and speed climbing
+   across a zone, reset slightly at each new zone so the fresh weapons feel like
+   a real answer.
+4. **Count**, last. It costs server performance and reads as padding.
+
+What to avoid:
+
+- **Damage inflation.** One-shot enemies produce frustration, not challenge, and
+  in a shooter with no armour layer there is nothing to counterplay.
+- **Health sponges.** With a fixed weapon pool per zone, raising health too far
+  turns fights into ammo-drain rather than skill.
+- **Difficulty from scarcity alone.** Ammo starvation punishes the weaker player
+  hardest and encourages hiding.
+
+Also worth tuning explicitly, because the defaults will be wrong:
+
+- **Down/revive rather than instant elimination.** Keeps a wiped player in the
+  run and makes the fight social, which is most of what makes Zombies work with
+  friends. Needs a decision — see OPEN below.
+- **Scaling by party size.** Four players should not face the same wave one does.
+  Simplest is a multiplier on `CountRange`.
+- **The breather between waves.** Short enough to stay tense, long enough to
+  reposition. This is where `PveCountdown` earns its place.
+
+OPEN: downed-and-revive, or straight death with a respawn at the zone start on
+the next wave? Revive is better design and more work; respawn-next-wave is
+nearly free because the existing respawn handler already does it.
+
+---
+
+## 6. Code shape
+
+A mode in this engine is a `Config` + a `Countdown` + a `MiniGame`, registered
+through `MiniGameEngine.registerGame`, inheriting arena handling, spawn
+strategies, the death/respawn/damage handlers, the loadout UI and
+`PowerUpManager`.
+
+```
+minigame/pve/
+  PveConfig.kt        zones, wave tables, weapon grants, enemy pools
+  PveCountdown.kt     between-wave breather, same pattern as the others
+  PveMiniGame.kt      session: current zone, current wave, win/lose
+  WaveSpawner.kt      NEW -- runs a wave's spawn interaction at each marker
+  ZoneGate.kt         NEW -- opens the door, moves players, grants weapons
+  PveBoss.kt          NEW -- boss phases
+```
+
+### Waves are assets, not code
+
+Spawning does not need a new API. `SpawnNPC` is a registered vanilla
+interaction type, used by 13 vanilla assets, with this shape:
+
+```json
+{
+  "Type": "SpawnNPC",
+  "SpawnChance": 1.0,
+  "WeightedEntityIds": [
+    { "Id": "Spellshot_Crawler_T2", "Weight": 150, "CountRange": [3, 6] },
+    { "Id": "Spellshot_Seeker_T1",  "Weight": 40,  "CountRange": [1, 2] }
+  ],
+  "DistanceRange": [0.75, 1.5],
+  "AllowMidAirSpawn": false,
+  "RequireFullCubeClearance": false,
+  "Effects": { "WorldSoundEventId": "SFX_Cocoon_Break" }
+}
+```
+
+So a wave is a `SpawnNPC` interaction asset with a weighted pool and count
+ranges, and `WaveSpawner` only has to execute it at the zone's npc markers.
+We already built exactly that machinery for the R key: a custom interaction
+resolving an asset by id and calling `InteractionContext.execute` on a
+`RootInteraction`. The same pattern applies, so the wave table, the enemy mix
+and the stat tiers are all editable without touching the jar.
+
+What is still unproven: whether the plugin can be **notified when a spawned NPC
+dies**, which is what tells a wave it is over. Counting is the one piece with no
+precedent in either the plugin or the vanilla assets, and it is what the spike
+has to answer. Fallbacks if no death event is reachable: poll the living NPCs in
+the zone on a timer, or drive wave end off a timer plus a clear check.
+
+`PowerUpManager` already exists and drops power-ups at markers — Zombies-style
+drops are close to free.
+
+---
+
+## 7. Build order
+
+1. **Spike:** a `SpawnNPC` asset fired by a command, spawning one tiered
+   crawler that chases and attacks a player -- then find out whether its death
+   is observable from the plugin. Spawning is near-certain; the death signal is
+   the actual unknown, and the wave loop depends on it.
+2. **Vertical slice:** zone 0 only, three waves, win on clear, lose on wipe. No
+   doors, no grants, no boss. Played until the loop feels right.
+3. Wave tables and scaling, once the scaling question above is answered.
+4. Zone gating and weapon grants.
+5. Boss.
+6. The map itself, built against the marker conventions.
+
+Steps 1–2 are the risky ones; after that it is content.
+
+---
+
+## 8. On originality
+
+The premise is not new — wave survival against aliens in a crashed ship has
+been made before, and the round structure is Zombies'. What is yours is the
+combination: Zombies pacing, a hextech arsenal, Hytale's Void bestiary, and a
+map you design around sequential descent. That is enough. The parts worth
+protecting are the map and the feel of the guns, which is where the work
+actually shows; the logline is not what makes a mode worth playing.
