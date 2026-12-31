@@ -49,7 +49,16 @@
           "Costs": {
             "GunAmmo": 1
           },
-          "Next": "AR14_Shoot",
+          "Next": {
+            "Type": "EffectCondition",
+            "EntityEffectIds": [
+              "Spellshot_Aiming"
+            ],
+            "Match": "All",
+            "Entity": "User",
+            "Next": "AR14_Shoot_Aimed",
+            "Failed": "AR14_Shoot"
+          },
           "Failed": "AR14_Reload"
         }
       ],
@@ -156,5 +165,6 @@
   },
   "Categories": [
     "Items.Weapons"
-  ]
+  ],
+  "$Comment": "\n\nPRIMARY BRANCHES ON WHETHER YOU ARE AIMING. The ammo check's success branch is no longer the shoot interaction directly -- it is an EffectCondition that looks for the Spellshot_Aiming marker that <Gun>_ADS puts on the player, and routes to the _Aimed twin when it is there. The twin is identical except that it names no ItemAnimationId, so firing while scoped does not play the hip-fire kick clip and yank the gun out of the aim pose.\n\nThe branch lives INSIDE Interactions on purpose. Everything around it -- Cooldown, SkipCooldownReset, RequireNewClick, Rules -- is what makes this gun fire the way it does, and an earlier attempt that used Forks.Primary on the ADS charge bypassed that wrapper and turned the automatics into single-shot. Keep the branch here and the wrapper never notices."
 }

@@ -1,7 +1,7 @@
 {
   "Group": "Spellshot",
   "Name": "Lobby",
-  "Version": "0.4.0",
+  "Version": "0.4.1",
   "Description": "Spellshot lobby assets and UI",
   "ServerVersion": "^0.8.3",
   "Authors": [

@@ -1,0 +1,5 @@
+{
+  "$Comment": "Takes the Spellshot_Aiming marker off the player. Every <Gun>_ADS chain ends on this, so the marker is removed on release, on cancel and on death alike. Shared rather than inlined nine times so there is one place to change it.\n\nThe marker also carries a 30s Duration as a backstop in case a chain ends without reaching this step -- see Spellshot_Aiming.",
+  "Type": "ClearEntityEffect",
+  "EntityEffectId": "Spellshot_Aiming"
+}

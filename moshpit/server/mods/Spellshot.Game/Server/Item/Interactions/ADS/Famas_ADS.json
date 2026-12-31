@@ -1,25 +1,35 @@
 {
-  "$Comment": "Famas ADS: real aimed pose (Famas_Aimed -> shared Assault_Rifle/Aim_FPS) PLUS the 1.6x zoom.\n\nThis works only because the MODEL was redesigned to live in AR14 space. History, so nobody undoes it:\n  * Upstream Everlands roots this model at (30.5,-32.6,-34.1) with its body out at X 26..36, Y -54..-15. Everlands had no ADS, so nothing ever required the model to sit sensibly. ADS is a Spellshot addition.\n  * The shared Aim_FPS is authored for guns rooted near (0,15,4). Fed the old placement it threw the mesh through the near camera plane and its unlit interior faces filled the screen as a black box.\n  * PROVEN by A/B: the AR14 MESH under this item rendered clean on the same anim, and pointing the aimed FirstPerson at the Famas's own IdleFPFamas removed the box instantly. The mesh shape was never at fault.\n  * Tried and INSUFFICIENT on their own - do not retry singly: re-rooting only; matching Thompson's base anims only; lowering the model ceiling only. The fix is all of it together.\n\nThe model is now uniformly scaled 0.90506 and re-rooted so its whole envelope sits inside the AR14's (X -2.76..3.76, Y 2..34.59, Z -32..78.93). The scale was chosen BY that fit, which is why the ceiling lands exactly on the AR14's 34.59. Hierarchy (FamasMag / FamasBolt / FamasBody) and all UVs are intact.\n\nIf the black box ever returns, the model placement has been reverted - check the root before anything else.",
-  "Type": "Charging",
-  "AllowIndefiniteHold": true,
-  "DisplayProgress": false,
-  "CancelOnOtherClick": false,
-  "HorizontalSpeedMultiplier": 0.65,
-  "Effects": {
-    "MovementEffects": {
-      "DisableSprint": true
+  "$Comment": "Famas ADS: real aimed pose (Famas_Aimed -> shared Assault_Rifle/Aim_FPS) PLUS the 1.6x zoom.\n\nThis works only because the MODEL was redesigned to live in AR14 space. History, so nobody undoes it:\n  * Upstream Everlands roots this model at (30.5,-32.6,-34.1) with its body out at X 26..36, Y -54..-15. Everlands had no ADS, so nothing ever required the model to sit sensibly. ADS is a Spellshot addition.\n  * The shared Aim_FPS is authored for guns rooted near (0,15,4). Fed the old placement it threw the mesh through the near camera plane and its unlit interior faces filled the screen as a black box.\n  * PROVEN by A/B: the AR14 MESH under this item rendered clean on the same anim, and pointing the aimed FirstPerson at the Famas's own IdleFPFamas removed the box instantly. The mesh shape was never at fault.\n  * Tried and INSUFFICIENT on their own - do not retry singly: re-rooting only; matching Thompson's base anims only; lowering the model ceiling only. The fix is all of it together.\n\nThe model is now uniformly scaled 0.90506 and re-rooted so its whole envelope sits inside the AR14's (X -2.76..3.76, Y 2..34.59, Z -32..78.93). The scale was chosen BY that fit, which is why the ceiling lands exactly on the AR14's 34.59. Hierarchy (FamasMag / FamasBolt / FamasBody) and all UVs are intact.\n\nIf the black box ever returns, the model placement has been reverted - check the root before anything else.\n\nFIRING WHILE AIMED now goes through Forks.Primary, not the item's Primary. While this charge is held the engine routes a Primary press here instead, so it runs Famas_Shoot_Aimed -- the twin that names no ItemAnimationId. The item's own Primary keeps the kick clip for hip fire.\n\nThis is the only way to get a gun-kick in one stance and not the other. An animation id resolves against the item's own base animation set, never the set currently playing, so a single shoot interaction cannot do both: asking for \"Shoot\" always fetches the hip-fire clip and tears the gun out of the aim pose. Shipping without the id removed the kick everywhere and players reported it; shipping with it broke ADS. The fork is the fix, and it is what vanilla does -- shield, mace, battleaxe and dagger guards all fork Primary to a bash while held.\n\nThe fork mirrors this gun's own Primary chain: same condition type, same ammo cost, same reload target. Change one and change the other, or aiming will have different ammo behaviour from the hip.\n\nAIMING NOW MARKS THE PLAYER. This is wrapped in a Serial: ApplyEffect puts Spellshot_Aiming on the user before the charge begins, and Spellshot_Aim_End takes it off when the charge finishes -- on release, on cancel, on death. Each gun's Primary chain reads that marker with EffectCondition and routes to the _Aimed twin, which names no ItemAnimationId, so firing while scoped does not play the hip-fire kick clip and tear the gun out of the aim pose.\n\nForks.Primary was tried here first and reverted. It is the mechanism vanilla uses for shield and mace guards, and it works -- but a fork runs OUTSIDE the item's Primary wrapper, and that wrapper is what holds Cooldown, SkipCooldownReset and RequireNewClick. Forking therefore turned the AR14 and FAMP10 into single-shot the moment you aimed. Every vanilla fork body contains nothing but Interactions, which is the tell. Branching inside the Primary chain instead leaves the wrapper alone, so full auto, cooldown and reload are untouched.",
+  "Type": "Serial",
+  "Interactions": [
+    {
+      "Type": "ApplyEffect",
+      "EffectId": "Spellshot_Aiming"
     },
-    "Zoom": {
-      "MagnificationMultiplier": 1.6,
-      "MouseSensitivityMultiplier": 0.75,
-      "DepthOfField": false,
-      "ForcePerspective": "FirstPerson",
-      "InLerp": 0.08,
-      "OutLerp": 0.12,
-      "OverlayFade": false
+    {
+      "Type": "Charging",
+      "AllowIndefiniteHold": true,
+      "DisplayProgress": false,
+      "CancelOnOtherClick": false,
+      "HorizontalSpeedMultiplier": 0.65,
+      "Effects": {
+        "MovementEffects": {
+          "DisableSprint": true
+        },
+        "Zoom": {
+          "MagnificationMultiplier": 1.6,
+          "MouseSensitivityMultiplier": 0.75,
+          "DepthOfField": false,
+          "ForcePerspective": "FirstPerson",
+          "InLerp": 0.08,
+          "OutLerp": 0.12,
+          "OverlayFade": false
+        },
+        "ItemPlayerAnimationsId": "Famas_Aimed",
+        "ItemAnimationId": "Idle",
+        "ClearAnimationOnFinish": true
+      }
     },
-    "ItemPlayerAnimationsId": "Famas_Aimed",
-    "ItemAnimationId": "Idle",
-    "ClearAnimationOnFinish": true
-  }
+    "Spellshot_Aim_End"
+  ]
 }

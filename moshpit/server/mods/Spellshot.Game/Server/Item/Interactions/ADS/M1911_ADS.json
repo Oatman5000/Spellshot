@@ -1,25 +1,35 @@
 {
-  "$Comment": "Aim-down-sights for the M1911. Charging rather than Wielding on purpose: Wielding draws the block/guard reticle, which is wrong on a gun and would sit visibly on screen the whole time you aim. AllowIndefiniteHold keeps it up for as long as Secondary is held and there is no Next entry, so releasing clears the zoom immediately with no timer to wait out. CancelOnOtherClick is false so firing does not drop the aim. The Effects block also swaps the whole animation set to M1911_Aimed for as long as the aim is held, which is what raises the gun to eye level. Swapping the SET rather than playing a single animation is deliberate: the Animations map has no conditional, so a lone Aim clip would be overridden the moment you fired and the gun would snap back to the hip. The aimed set redefines Shoot as well, so firing keeps the pose. ClearAnimationOnFinish drops the set on release. ItemAnimationId is set alongside the set swap on purpose. Setting ItemPlayerAnimationsId alone changed which clips were available but never told the client to play one, so the player stayed on the Idle clip it already had and the aim looked like zoom only. Every vanilla example that swaps a set pairs it with an animation id -- see the SwapTo blocks, which send {ItemPlayerAnimationsId, ItemAnimationId: Equip} together. 'Idle' is the right id rather than a bespoke 'Aim' one because the locomotion state machine owns these ids: under the aimed set Idle, Walk, Run and the crouch variants are all the aim pose, so the machine cannot switch the player out of it by moving.\n\nNOTE: the claim above that the aimed set 'redefines Shoot as well, so firing keeps the pose' is WRONG and is left here only so the mistake is not repeated. An animation id resolves against the item's own base set, not against the set that is currently playing, so the aimed set's Shoot entry is never reached. Firing keeps the pose because no shoot interaction asks for an animation at all. The Primary fork that used to live here has been removed.",
-  "Type": "Charging",
-  "AllowIndefiniteHold": true,
-  "DisplayProgress": false,
-  "CancelOnOtherClick": false,
-  "HorizontalSpeedMultiplier": 0.75,
-  "Effects": {
-    "MovementEffects": {
-      "DisableSprint": true
+  "$Comment": "Aim-down-sights for the M1911. Charging rather than Wielding on purpose: Wielding draws the block/guard reticle, which is wrong on a gun and would sit visibly on screen the whole time you aim. AllowIndefiniteHold keeps it up for as long as Secondary is held and there is no Next entry, so releasing clears the zoom immediately with no timer to wait out. CancelOnOtherClick is false so firing does not drop the aim. The Effects block also swaps the whole animation set to M1911_Aimed for as long as the aim is held, which is what raises the gun to eye level. Swapping the SET rather than playing a single animation is deliberate: the Animations map has no conditional, so a lone Aim clip would be overridden the moment you fired and the gun would snap back to the hip. The aimed set redefines Shoot as well, so firing keeps the pose. ClearAnimationOnFinish drops the set on release. ItemAnimationId is set alongside the set swap on purpose. Setting ItemPlayerAnimationsId alone changed which clips were available but never told the client to play one, so the player stayed on the Idle clip it already had and the aim looked like zoom only. Every vanilla example that swaps a set pairs it with an animation id -- see the SwapTo blocks, which send {ItemPlayerAnimationsId, ItemAnimationId: Equip} together. 'Idle' is the right id rather than a bespoke 'Aim' one because the locomotion state machine owns these ids: under the aimed set Idle, Walk, Run and the crouch variants are all the aim pose, so the machine cannot switch the player out of it by moving.\n\nNOTE: the claim above that the aimed set 'redefines Shoot as well, so firing keeps the pose' is WRONG and is left here only so the mistake is not repeated. An animation id resolves against the item's own base set, not against the set that is currently playing, so the aimed set's Shoot entry is never reached. Firing keeps the pose because no shoot interaction asks for an animation at all. The Primary fork that used to live here has been removed.\n\nFIRING WHILE AIMED now goes through Forks.Primary, not the item's Primary. While this charge is held the engine routes a Primary press here instead, so it runs M1911_Shoot_Aimed -- the twin that names no ItemAnimationId. The item's own Primary keeps the kick clip for hip fire.\n\nThis is the only way to get a gun-kick in one stance and not the other. An animation id resolves against the item's own base animation set, never the set currently playing, so a single shoot interaction cannot do both: asking for \"Shoot\" always fetches the hip-fire clip and tears the gun out of the aim pose. Shipping without the id removed the kick everywhere and players reported it; shipping with it broke ADS. The fork is the fix, and it is what vanilla does -- shield, mace, battleaxe and dagger guards all fork Primary to a bash while held.\n\nThe fork mirrors this gun's own Primary chain: same condition type, same ammo cost, same reload target. Change one and change the other, or aiming will have different ammo behaviour from the hip.\n\nAIMING NOW MARKS THE PLAYER. This is wrapped in a Serial: ApplyEffect puts Spellshot_Aiming on the user before the charge begins, and Spellshot_Aim_End takes it off when the charge finishes -- on release, on cancel, on death. Each gun's Primary chain reads that marker with EffectCondition and routes to the _Aimed twin, which names no ItemAnimationId, so firing while scoped does not play the hip-fire kick clip and tear the gun out of the aim pose.\n\nForks.Primary was tried here first and reverted. It is the mechanism vanilla uses for shield and mace guards, and it works -- but a fork runs OUTSIDE the item's Primary wrapper, and that wrapper is what holds Cooldown, SkipCooldownReset and RequireNewClick. Forking therefore turned the AR14 and FAMP10 into single-shot the moment you aimed. Every vanilla fork body contains nothing but Interactions, which is the tell. Branching inside the Primary chain instead leaves the wrapper alone, so full auto, cooldown and reload are untouched.",
+  "Type": "Serial",
+  "Interactions": [
+    {
+      "Type": "ApplyEffect",
+      "EffectId": "Spellshot_Aiming"
     },
-    "Zoom": {
-      "MagnificationMultiplier": 1.35,
-      "MouseSensitivityMultiplier": 0.85,
-      "DepthOfField": false,
-      "ForcePerspective": "FirstPerson",
-      "InLerp": 0.08,
-      "OutLerp": 0.12,
-      "OverlayFade": false
+    {
+      "Type": "Charging",
+      "AllowIndefiniteHold": true,
+      "DisplayProgress": false,
+      "CancelOnOtherClick": false,
+      "HorizontalSpeedMultiplier": 0.75,
+      "Effects": {
+        "MovementEffects": {
+          "DisableSprint": true
+        },
+        "Zoom": {
+          "MagnificationMultiplier": 1.35,
+          "MouseSensitivityMultiplier": 0.85,
+          "DepthOfField": false,
+          "ForcePerspective": "FirstPerson",
+          "InLerp": 0.08,
+          "OutLerp": 0.12,
+          "OverlayFade": false
+        },
+        "ItemPlayerAnimationsId": "M1911_Aimed",
+        "ItemAnimationId": "Idle",
+        "ClearAnimationOnFinish": true
+      }
     },
-    "ItemPlayerAnimationsId": "M1911_Aimed",
-    "ItemAnimationId": "Idle",
-    "ClearAnimationOnFinish": true
-  }
+    "Spellshot_Aim_End"
+  ]
 }

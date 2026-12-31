@@ -1,0 +1,90 @@
+{
+  "$Comment": "Aimed-fire twin of M1911_Shoot.json. Identical in every way except that it names no ItemAnimationId, so firing while scoped does not play the hip-fire Shoot clip.\n\nThis exists because an animation id resolves against the ITEM'S OWN BASE animation set, never against whichever set is currently playing. There is therefore no way for one shoot interaction to kick in the hand while hip firing and hold the pose while aiming -- asking for \"Shoot\" always fetches the base hip-fire clip, which yanks the gun out of the ADS pose. That exact regression shipped once and was reported by players.\n\nThe branch is M1911_ADS.json's Forks.Primary, which the engine routes to while the ADS charge is held. Vanilla does the same thing for shield and mace guards: a held Wielding interaction forks Primary to a bash instead of the normal attack. Keep this file and M1911_Shoot.json in step -- any damage, spread, ammo or sound change belongs in both.",
+  "Type": "Shoot",
+  "Ammo": 7,
+  "BulletSpread": 0,
+  "BulletsPerShot": 1,
+  "MaxDistance": 40,
+  "Effects": {
+    "Particles": [
+      {
+        "SystemId": "Shoot",
+        "RotationOffset": {
+          "Pitch": 90
+        },
+        "PositionOffset": {
+          "Z": 0.5,
+          "Y": 0.16
+        },
+        "DetachedFromModel": false,
+        "Color": "#2541db",
+        "Scale": 0.5
+      }
+    ],
+    "WorldSoundEventId": "SFX_Hex_M1911_Fire",
+    "WaitForAnimationToFinish": false,
+    "ClearAnimationOnFinish": false,
+    "ClearSoundEventOnFinish": true,
+    "LocalSoundEventId": "SFX_Hex_M1911_Fire_Local"
+  },
+  "RunTime": 0.1,
+  "HeadDamage": 30,
+  "ChestDamage": 28,
+  "Camera": {
+    "FirstPerson": [
+      {
+        "Time": 0.025,
+        "Position": {
+          "Y": 0
+        },
+        "Rotation": {
+          "Pitch": 2.0,
+          "Yaw": 0.4,
+          "Roll": 1.0
+        }
+      },
+      {
+        "Time": 0.05,
+        "Rotation": {
+          "Pitch": 1.5,
+          "Yaw": -0.4,
+          "Roll": 0.4
+        }
+      },
+      {
+        "Time": 0.1
+      }
+    ],
+    "ThirdPerson": [
+      {
+        "Time": 0.025,
+        "Position": {
+          "Y": 0
+        },
+        "Rotation": {
+          "Pitch": 1,
+          "Yaw": 0.2,
+          "Roll": 0.5
+        }
+      },
+      {
+        "Time": 0.05,
+        "Rotation": {
+          "Pitch": 0.75,
+          "Yaw": -0.2,
+          "Roll": 0.2
+        }
+      },
+      {
+        "Time": 0.1
+      }
+    ]
+  },
+  "LegDamage": 25,
+  "Next": {
+    "Type": "ChangeStat",
+    "StatModifiers": {
+      "GunAmmo": -1
+    }
+  }
+}

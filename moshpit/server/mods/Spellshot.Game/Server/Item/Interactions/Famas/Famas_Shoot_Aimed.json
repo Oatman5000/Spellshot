@@ -1,0 +1,21 @@
+{
+  "Type": "Serial",
+  "Interactions": [
+    "Famas_Shoot_Bullet_Aimed",
+    {
+      "Type": "Simple",
+      "RunTime": 0.001
+    },
+    "Famas_Shoot_Bullet_Aimed",
+    {
+      "Type": "Simple",
+      "RunTime": 0.001
+    },
+    "Famas_Shoot_Bullet_Aimed",
+    {
+      "Type": "Simple",
+      "RunTime": 0.001
+    }
+  ],
+  "$Comment": "Aimed-fire twin of Famas_Shoot. Same three-round burst, but each shot routes to Famas_Shoot_Bullet_Aimed so the hip-fire kick clip is not played while scoped. See Famas_Shoot_Bullet_Aimed for why the twin is needed at all."
+}
