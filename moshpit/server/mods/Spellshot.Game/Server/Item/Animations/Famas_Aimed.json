@@ -1,0 +1,70 @@
+{
+  "$Comment": "PullbackConfig deliberately absent: PROVEN by test that only the BASE set PullbackConfig is read. An override here is silently ignored - do not add one.",
+  "Parent": "Famas",
+  "Animations": {
+    "Idle": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "Walk": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "WalkBackward": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "Run": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.2
+    },
+    "RunBackward": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "Crouch": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.1
+    },
+    "CrouchWalk": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.1
+    },
+    "CrouchWalkBackward": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.1
+    },
+    "Shoot": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Attacks/Shoot_Aim.blockyanim",
+      "ThirdPersonMoving": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Attacks/Shoot_Aim.blockyanim",
+      "Speed": 1,
+      "BlendingDuration": 0.06,
+      "ThirdPersonFace": "Characters/Animations/Expressions/Frown.blockyanim"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$Comment": "Aim-down-sights animation set for Thompson. Swapped in by Thompson_ADS via InteractionEffects.ItemPlayerAnimationsId while Secondary is held, and dropped again by ClearAnimationOnFinish on release.\n\nParent inheritance is per-key, so only the animations that must change are listed and everything else -- jump, fall, swim, climb, reload, equip -- still comes from Thompson. Vanilla's Weapon_Assault_Rifle does the same thing with {Parent: Rifle, Animations: {Shoot}}, which is the proof it merges rather than replaces.\n\nThe poses are vanilla GunPvP assets, referenced by path and never copied. They keyframe ONLY the player skeleton (R/L Arm, Forearm, Hand, plus Chest/Belly/Head in third person), so the gun follows the hands and one pose serves every weapon. The vanilla files also animate a 'Laser' node belonging to the assault rifle model; it resolves to nothing on our guns and is ignored, exactly as the stray Famas nodes in FAMP10's own animations are.\n\nSprint is deliberately not overridden: every *_ADS interaction already sets MovementEffects.DisableSprint, so a sprint pose can never be reached while aiming.\n\nCaveat: the pose was authored for vanilla's assault rifle grip points. Our guns are held differently, so the weapon rises to centre screen but its iron sights are not individually aligned. Per-gun tuning is a later pass.\n\nShoot's FirstPerson is the AIM pose, not vanilla's Shoot_Aim_FPS. Shoot_Aim_FPS was tried and looked broken: its recoil is authored for vanilla's small assault rifle held at vanilla's grip points, and on our much larger guns it threw the weapon diagonally across the screen on every shot -- which read in game as being yanked out of aim-down-sights. Holding the aim pose through the shot keeps the gun locked on target; the kick still reads, because every *_Shoot_Bullet carries its own Camera keyframes and those are independent of the body animation. Third person keeps Shoot_Aim, where the pose is seen from outside and the exaggeration does not matter.",
+  "Parent": "Thompson",
+  "Animations": {
+    "Idle": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "Walk": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "WalkBackward": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "Run": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.2
+    },
+    "RunBackward": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.12
+    },
+    "Crouch": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.1
+    },
+    "CrouchWalk": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.1
+    },
+    "CrouchWalkBackward": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim.blockyanim",
+      "Looping": true,
+      "Speed": 1,
+      "BlendingDuration": 0.1
+    },
+    "Shoot": {
+      "FirstPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Aim_FPS.blockyanim",
+      "ThirdPerson": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Attacks/Shoot_Aim.blockyanim",
+      "ThirdPersonMoving": "Characters/Animations/Hypixel/Minigames/GunPvP/Assault_Rifle/Attacks/Shoot_Aim.blockyanim",
+      "Speed": 1,
+      "BlendingDuration": 0.06,
+      "ThirdPersonFace": "Characters/Animations/Expressions/Frown.blockyanim"
+    }
+  }
+}

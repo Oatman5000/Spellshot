@@ -31,7 +31,7 @@
       "Looping": true
     },
     "Sprint": {
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Remington870/SprintFPRemington870.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Remington870/IdleFPRemington870.blockyanim",
       "Speed": 2,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Remington870/SprintRemington870.blockyanim",
       "Looping": true,

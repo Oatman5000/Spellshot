@@ -31,7 +31,7 @@
       "Looping": true
     },
     "Sprint": {
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Sprint_FPS.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/M40/Idle_FPS.blockyanim",
       "Speed": 1.1,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Sprint.blockyanim",
       "Looping": true

@@ -1,5 +1,5 @@
 {
-  "$Comment": "Aim-down-sights for the AR14. Charging rather than Wielding on purpose: Wielding draws the block/guard reticle, which is wrong on a gun and would sit visibly on screen the whole time you aim. AllowIndefiniteHold keeps it up for as long as Secondary is held and there is no Next entry, so releasing clears the zoom immediately with no timer to wait out. CancelOnOtherClick is false so firing does not drop the aim.",
+  "$Comment": "Aim-down-sights for the AR14. Charging rather than Wielding on purpose: Wielding draws the block/guard reticle, which is wrong on a gun and would sit visibly on screen the whole time you aim. AllowIndefiniteHold keeps it up for as long as Secondary is held and there is no Next entry, so releasing clears the zoom immediately with no timer to wait out. CancelOnOtherClick is false so firing does not drop the aim. The Effects block also swaps the whole animation set to AR14_Aimed for as long as the aim is held, which is what raises the gun to eye level. Swapping the SET rather than playing a single animation is deliberate: the Animations map has no conditional, so a lone Aim clip would be overridden the moment you fired and the gun would snap back to the hip. The aimed set redefines Shoot as well, so firing keeps the pose. ClearAnimationOnFinish drops the set on release. ItemAnimationId is set alongside the set swap on purpose. Setting ItemPlayerAnimationsId alone changed which clips were available but never told the client to play one, so the player stayed on the Idle clip it already had and the aim looked like zoom only. Every vanilla example that swaps a set pairs it with an animation id -- see the SwapTo blocks, which send {ItemPlayerAnimationsId, ItemAnimationId: Equip} together. 'Idle' is the right id rather than a bespoke 'Aim' one because the locomotion state machine owns these ids: under the aimed set Idle, Walk, Run and the crouch variants are all the aim pose, so the machine cannot switch the player out of it by moving.\n\nNOTE: the claim above that the aimed set 'redefines Shoot as well, so firing keeps the pose' is WRONG and is left here only so the mistake is not repeated. An animation id resolves against the item's own base set, not against the set that is currently playing, so the aimed set's Shoot entry is never reached. Firing keeps the pose because no shoot interaction asks for an animation at all. The Primary fork that used to live here has been removed.",
   "Type": "Charging",
   "AllowIndefiniteHold": true,
   "DisplayProgress": false,
@@ -17,6 +17,9 @@
       "InLerp": 0.08,
       "OutLerp": 0.12,
       "OverlayFade": false
-    }
+    },
+    "ItemPlayerAnimationsId": "AR14_Aimed",
+    "ItemAnimationId": "Idle",
+    "ClearAnimationOnFinish": true
   }
 }

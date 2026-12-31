@@ -1,4 +1,5 @@
 {
+  "$Comment": "The Revolver is the only gun with a charge step between the trigger and the shot. This step used to pin ItemPlayerAnimationsId 'Revolver' + ItemAnimationId 'Charge' and clear the animation on finish, which swapped the player back to the BASE set in the middle of an aim and then dropped it -- so firing while aiming lost the ADS pose on this gun only. The set pin and the animation id are gone for the same reason they are gone from every *_Shoot* interaction: an animation id resolves against the item's base set, never against the set currently playing. ClearAnimationOnFinish is false so this step cannot clear the aimed set out from under the ADS interaction that owns it. The cocking sound and the camera move are kept -- they are what sell the charge, and neither touches the animation set.",
   "Type": "Serial",
   "Interactions": [
     {
@@ -10,9 +11,7 @@
         "WaitForAnimationToFinish": false,
         "CameraEffect": "Battleaxe_Swing_Vertical",
         "WorldSoundEventId": "SFX_Blunderbuss_Load",
-        "ClearAnimationOnFinish": true,
-        "ItemPlayerAnimationsId": "Revolver",
-        "ItemAnimationId": "Charge",
+        "ClearAnimationOnFinish": false,
         "ClearSoundEventOnFinish": true,
         "LocalSoundEventId": "SFX_Blunderbuss_Load"
       },

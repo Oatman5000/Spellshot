@@ -34,7 +34,7 @@
       "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/RunFPGenericRifle.blockyanim"
     },
     "Sprint": {
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/DB/SprintFPDB.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/AR14/IdleFPAR14.blockyanim",
       "Speed": 2,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/DB/SprintDB.blockyanim",
       "Looping": true,

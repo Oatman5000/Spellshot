@@ -4,37 +4,37 @@
       "Speed": 0.5,
       "Looping": true,
       "KeepPreviousFirstPersonAnimation": false,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/IdleFPFamas.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/AR14/IdleFPAR14.blockyanim",
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Idle.blockyanim"
     },
     "Walk": {
       "Speed": 0.5,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Walk.blockyanim",
       "Looping": true,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/RunFPFamas.blockyanim"
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/RunFPGenericRifle.blockyanim"
     },
     "WalkBackward": {
       "Speed": 0.5,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Walk_Backward.blockyanim",
       "Looping": true,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/RunFPFamas.blockyanim"
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/RunFPGenericRifle.blockyanim"
     },
     "Run": {
       "Speed": 1.5,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Run.blockyanim",
       "Looping": true,
       "KeepPreviousFirstPersonAnimation": false,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/RunFPFamas.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/RunFPGenericRifle.blockyanim",
       "BlendingDuration": 0.2
     },
     "RunBackward": {
       "Speed": 1.5,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Run_Backward.blockyanim",
       "Looping": true,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/RunFPFamas.blockyanim"
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/RunFPGenericRifle.blockyanim"
     },
     "Sprint": {
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/DB/SprintFPDB.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/AR14/IdleFPAR14.blockyanim",
       "Speed": 2,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/DB/SprintDB.blockyanim",
       "Looping": true,
@@ -42,7 +42,7 @@
     },
     "Crouch": {
       "BlendingDuration": 0.1,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/IdleFPFamas.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/AR14/RunFPAR14.blockyanim",
       "Speed": 0.5,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Crouch.blockyanim",
       "Looping": true
@@ -52,14 +52,14 @@
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Crouch_Walk.blockyanim",
       "Speed": 0.8,
       "Looping": true,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/RunFPFamas.blockyanim"
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/RunFPGenericRifle.blockyanim"
     },
     "CrouchWalkBackward": {
       "BlendingDuration": 0.1,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Rifle/Crouch_Walk_Backward.blockyanim",
       "Speed": 0.8,
       "Looping": true,
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/RunFPFamas.blockyanim"
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/RunFPGenericRifle.blockyanim"
     },
     "Jump": {
       "Speed": 1,
@@ -236,7 +236,7 @@
       "BlendingDuration": 0.1
     },
     "Shoot": {
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/ShootFPFamas.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/ShootFPGenericRifle.blockyanim",
       "Speed": 1,
       "BlendingDuration": 0.02,
       "ThirdPersonFace": "Characters/Animations/Expressions/Frown.blockyanim",
@@ -251,7 +251,7 @@
       "ThirdPersonFace": "Characters/Animations/Expressions/Frown.blockyanim"
     },
     "Reload": {
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/ReloadFPFamas.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/AR14/ReloadFPAR14.blockyanim",
       "Speed": 1,
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/Famas/ReloadFamas.blockyanim",
       "KeepPreviousFirstPersonAnimation": false,
@@ -259,7 +259,7 @@
     },
     "Equip": {
       "ThirdPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/EquipGenericRifle.blockyanim",
-      "FirstPerson": "Characters/Animations/Items/Dual_Handed/Famas/EquipFPFamas.blockyanim",
+      "FirstPerson": "Characters/Animations/Items/Dual_Handed/GenericRifle/EquipFPGenericRifle.blockyanim",
       "BlendingDuration": 0
     }
   },
@@ -318,5 +318,6 @@
       0,
       0
     ]
-  }
+  },
+  "$Comment": "PullbackConfig left at the stock -1.6. PROVEN dead end: forcing it to +20 moved the gun forward visibly but reduced the ADS black region by only a pixel or two. Also proven: an override in Famas_Aimed is silently ignored - only the BASE set PullbackConfig is read."
 }
