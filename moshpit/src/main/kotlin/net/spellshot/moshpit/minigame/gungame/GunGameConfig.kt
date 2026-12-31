@@ -16,7 +16,11 @@ import org.springframework.stereotype.Component
  * weapon you are on, and killing with it fully resets your victim.
  *
  * Item ids must match the filenames under Server/Item/Items/Weapons -- note the
- * Thompson's id is "Thompson" even though its model file is Tomy.blockymodel.
+ * Thompson's id is "Thompson" even though its model file is Tomy_Detailed.blockymodel.
+ * (It used to say Tomy.blockymodel. That file existed but nothing loaded it: the
+ * item has always pointed at Tomy_Detailed, which is why the Thompson was already
+ * in the hextech palette while the unreferenced Tomy.png was still upstream brown.
+ * Both dead files are now deleted.)
  *
  * This is every firearm in the mod. The ladder length is read from the list, so
  * adding or removing a rung needs no other change.
