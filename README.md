@@ -11,7 +11,7 @@ HUD, and a separate lobby instance with a cross-server leaderboard.
 
 **This is a port and extension of [Everlands](https://everlands.net) Moshpit,
 created by Spookline.** The original mini-game engine, arena system, progression,
-loadouts, weapon assets, HUD framework and lobby module are all their work, and
+loadouts, HUD framework and lobby module are all their work, and
 the bulk of this codebase is still theirs. Original author credited throughout
 the asset manifests as **XiaBit**.
 
